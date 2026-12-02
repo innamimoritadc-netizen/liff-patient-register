@@ -1,0 +1,188 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="robots" content="noindex">
+<title>ご都合のよい曜日・時間帯の登録 - いんなみ森田歯科</title>
+<style>
+  body { font-family: -apple-system, BlinkMacSystemFont, "Hiragino Kaku Gothic ProN", "BIZ UDPGothic", sans-serif; background:#f7f7f7; color:#222; margin:0; padding:16px 12px 32px; line-height:1.6; }
+  .card { background:#fff; border-radius:12px; padding:20px 16px; max-width:440px; margin:0 auto; box-shadow:0 1px 4px rgba(0,0,0,.08); }
+  .demo { max-width:440px; margin:0 auto 10px; background:#fef3c7; border-radius:8px; padding:6px 10px; font-size:13px; }
+  h1 { font-size:19px; margin:0 0 8px; }
+  h2 { font-size:16px; margin:22px 0 4px; }
+  p { font-size:14px; margin:0 0 8px; }
+  .note { background:#fff7ed; border-left:4px solid #ea580c; padding:8px 10px; font-size:14px; border-radius:4px; }
+  input, select, textarea { width:100%; box-sizing:border-box; padding:11px; font-size:16px; border:1px solid #bbb; border-radius:8px; background:#fff; font-family:inherit; color:#222; }
+  table { width:100%; border-collapse:separate; border-spacing:4px; table-layout:fixed; margin:4px -4px 0; }
+  th { font-size:15px; font-weight:700; }
+  th:first-child { width:48px; }
+  td button { width:100%; height:52px; padding:0; border:1px solid #bbb; border-radius:8px; background:#fff; font-size:22px; color:#999; }
+  td button.good { background:#15803d; border-color:#14532d; color:#fff; font-weight:700; }
+  td button.bad { background:#e5e7eb; border-color:#9ca3af; color:#b91c1c; font-weight:700; }
+  .flex { display:flex; margin:6px 0 10px; }
+  .flex button { flex:1; padding:12px 4px; font-size:15px; font-family:inherit; line-height:1.4; border:1px solid #bbb; border-radius:8px; background:#fff; color:#222; }
+  .flex button + button { margin-left:8px; }
+  .flex button.on { background:#15803d; border-color:#14532d; color:#fff; font-weight:700; }
+  .flex small { font-size:12px; }
+  .times { display:flex; }
+  .times label { flex:1; font-size:14px; }
+  .times label + label { margin-left:8px; }
+  .send { width:100%; margin-top:22px; padding:15px; font-size:17px; font-weight:700; color:#fff; background:#06a34a; border:none; border-radius:8px; }
+  .send:disabled { background:#999; }
+  #msg { margin-top:12px; font-size:15px; text-align:center; color:#b91c1c; }
+  .small { font-size:13px; color:#555; }
+</style>
+</head>
+<body>
+  <div class="demo" id="demo" style="display:none">見本です。送信ボタンを押しても、どこにも送られません。</div>
+  <div class="card" id="main">
+    <h1>ご都合のよい曜日・時間帯の登録</h1>
+    <p>次回からのご予約をご案内するときの参考にします。</p>
+    <p class="note"><b>この登録は、ご予約ではありません。</b><br>ご希望に沿えないこともあります。ご予約・変更・キャンセルは、お電話かLINEのトークでご連絡ください。</p>
+
+    <h2>お名前</h2>
+    <input id="name" placeholder="例）山田 太郎" autocomplete="name">
+    <p class="small">診察券のお名前でご入力ください。ご家族の分は、お一人ずつ登録してください。</p>
+
+    <h2>来やすい曜日・時間帯</h2>
+    <div class="flex">
+      <button type="button" id="any">いつでもOK<br><small>曜日・時間は問わない</small></button>
+      <button type="button" id="vary">決まっていない<br><small>予定がバラバラ</small></button>
+    </div>
+    <p>曜日・時間帯がある方は、下の表を押してください。押すごとに <b>○ 来やすい → ✕ 難しい → 空欄</b> と変わります。</p>
+    <table id="grid"></table>
+    <p class="small">水曜・日曜・祝日は休診です（祝日のある週は水曜も診療します）。</p>
+
+    <h2>時刻のご希望（あれば）</h2>
+    <div class="times">
+      <label>何時から<select id="from"></select></label>
+      <label>何時までに終わる<select id="to"></select></label>
+    </div>
+
+    <h2>ひとこと（あれば）</h2>
+    <textarea id="note" rows="2" maxlength="100" placeholder="例）仕事がシフト制で、前の週に決まります"></textarea>
+    <p class="small">お体の具合や治療のご相談は、トークかお電話でお願いします。</p>
+
+    <button class="send" id="send">この内容で送る</button>
+    <div id="msg"></div>
+    <p class="small" style="margin-top:14px">お送りいただいた内容は、当院が予約のご案内にだけ使います。変わったときは、もう一度送ってください。新しい内容に替わります。</p>
+  </div>
+
+  <div class="card" id="done" style="display:none">
+    <h1>ご希望を受け付けました</h1>
+    <p class="note"><b>ご予約ではありません。</b><br>今のご予約も変わりません。</p>
+    <p id="summary" style="margin-top:12px"></p>
+    <p>このページは閉じて大丈夫です。</p>
+    <button class="send" id="again" style="background:#475569">ご家族の分を続けて登録する</button>
+  </div>
+
+<script>
+  // 公開する時に入れる。どちらも空のうちは見本として動き、何も送らない
+  const LIFF_ID = '2011083644-5OfaOvWP';
+  const WEBHOOK_URL = 'https://hook.us2.make.com/x2gdhbws4rq4ll1b4pkb33enhdshykuk';
+
+  const DAYS = [[1, '月'], [2, '火'], [4, '木'], [5, '金'], [6, '土']];
+  const HALF = [['a', '午前'], ['p', '午後']];
+  const st = {};
+  let flex = ''; // any = いつでもOK、vary = 決まっていない
+  const $ = (id) => document.getElementById(id);
+  const demo = !LIFF_ID || !WEBHOOK_URL;
+  $('demo').style.display = demo ? '' : 'none';
+
+  // どちらかを選んだら表と時刻は消し、表や時刻を選んだらこちらは外す
+  function setFlex(v) {
+    flex = flex === v ? '' : v;
+    if (flex) { Object.keys(st).forEach((k) => delete st[k]); $('from').value = ''; $('to').value = ''; }
+    draw();
+  }
+  function draw() {
+    ['any', 'vary'].forEach((i) => { $(i).className = flex === i ? 'on' : ''; $(i).setAttribute('aria-pressed', flex === i); });
+    const t = $('grid');
+    t.textContent = '';
+    const head = t.insertRow();
+    head.appendChild(document.createElement('th'));
+    DAYS.forEach(([, l]) => { const th = document.createElement('th'); th.textContent = l; head.appendChild(th); });
+    HALF.forEach(([h, hl]) => {
+      const r = t.insertRow();
+      const th = document.createElement('th'); th.textContent = hl; r.appendChild(th);
+      DAYS.forEach(([d, l]) => {
+        const k = d + h;
+        const b = document.createElement('button');
+        b.type = 'button';
+        b.className = st[k] || '';
+        b.textContent = st[k] === 'good' ? '○' : st[k] === 'bad' ? '✕' : '－';
+        b.setAttribute('aria-label', l + '曜' + hl + ' ' + (st[k] === 'good' ? '来やすい' : st[k] === 'bad' ? '難しい' : '空欄'));
+        b.onclick = () => { flex = ''; st[k] = !st[k] ? 'good' : st[k] === 'good' ? 'bad' : ''; draw(); };
+        r.insertCell().appendChild(b);
+      });
+    });
+  }
+  function options(id) {
+    $(id).add(new Option('指定なし', ''));
+    for (let m = 540; m <= 1110; m += 30) {
+      if (m > 750 && m < 870) continue; // 昼休み
+      const v = String(Math.floor(m / 60)).padStart(2, '0') + ':' + String(m % 60).padStart(2, '0');
+      $(id).add(new Option(v.replace(/^0/, ''), v));
+    }
+  }
+  const pick = (v) => Object.keys(st).filter((k) => st[k] === v).sort();
+  const text = (a) => a.map((k) => DAYS.find((d) => d[0] === Number(k[0]))[1] + (k[1] === 'a' ? '午前' : '午後')).join('・');
+  options('from'); options('to'); draw();
+  $('any').onclick = () => setFlex('any');
+  $('vary').onclick = () => setFlex('vary');
+  ['from', 'to'].forEach((i) => ($(i).onchange = () => { if ($(i).value) { flex = ''; draw(); } }));
+
+  if (!demo) {
+    $('send').disabled = true;
+    const s = document.createElement('script');
+    s.src = 'https://static.line-scdn.net/liff/edge/2/sdk.js';
+    s.onload = async () => {
+      try {
+        await liff.init({ liffId: LIFF_ID });
+        if (!liff.isLoggedIn()) return liff.login();
+        $('send').disabled = false;
+      } catch (e) { $('msg').textContent = 'LINEアプリの中で開いてください。'; }
+    };
+    s.onerror = () => { $('msg').textContent = '読み込めませんでした。電波のよい所でもう一度開いてください。'; };
+    document.head.appendChild(s);
+  }
+
+  $('send').onclick = async () => {
+    const name = $('name').value.trim(), good = pick('good'), bad = pick('bad'), from = $('from').value, to = $('to').value, note = $('note').value.trim();
+    $('msg').textContent = '';
+    if (!name) { $('msg').textContent = 'お名前を入れてください。'; $('name').focus(); return; }
+    if (!flex && !good.length && !bad.length && !from && !to && !note) { $('msg').textContent = '「いつでもOK」「決まっていない」か、曜日・時間帯を選んでください。'; return; }
+    if (from && to && from >= to) { $('msg').textContent = '「何時から」と「何時まで」をご確認ください。'; return; }
+    $('send').disabled = true;
+    $('send').textContent = '送っています…';
+    try {
+      if (!demo) {
+        const p = await liff.getProfile();
+        const res = await fetch(WEBHOOK_URL, { method: 'POST', headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ line_user_id: p.userId, line_display_name: p.displayName, patient_name: name, flex, good: good.join(','), bad: bad.join(','), from_time: from, to_time: to, note }) });
+        if (!res.ok || (await res.json()).ok !== true) throw new Error('送信失敗');
+      }
+      const lines = [name + ' 様', flex === 'any' ? 'いつでもOK' : flex === 'vary' ? '決まっていない（予定がバラバラ）' : '', good.length ? '○ 来やすい: ' + text(good) : '', bad.length ? '✕ 難しい: ' + text(bad) : '',
+        from ? from.replace(/^0/, '') + 'から' : '', to ? to.replace(/^0/, '') + 'までに終わる' : '', note].filter(Boolean);
+      $('summary').textContent = '';
+      lines.forEach((l) => { const d = document.createElement('div'); d.textContent = l; $('summary').appendChild(d); });
+      $('main').style.display = 'none';
+      $('done').style.display = '';
+      scrollTo(0, 0);
+    } catch (e) { $('msg').textContent = '送れませんでした。もう一度押すか、受付にお声がけください。'; }
+    $('send').disabled = false;
+    $('send').textContent = 'この内容で送る';
+  };
+  $('again').onclick = () => {
+    flex = '';
+    Object.keys(st).forEach((k) => delete st[k]);
+    ['name', 'from', 'to', 'note'].forEach((i) => ($(i).value = ''));
+    draw();
+    $('done').style.display = 'none';
+    $('main').style.display = '';
+    scrollTo(0, 0);
+  };
+</script>
+</body>
+</html>
