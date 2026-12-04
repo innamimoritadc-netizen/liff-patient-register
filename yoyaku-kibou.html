@@ -69,6 +69,37 @@
     <p class="small" style="margin-top:14px">お送りいただいた内容は、当院が予約のご案内にだけ使います。変わったときは、もう一度送ってください。新しい内容に替わります。</p>
   </div>
 
+  <!-- キャンセル待ち(?wait=1 で開いた時。2026-12-04 院長) -->
+  <div class="card" id="wmain" style="display:none">
+    <h1>キャンセル待ちの登録</h1>
+    <p>ご予約に空きが出たら、受付からLINEかお電話でご連絡します。</p>
+    <p class="note"><b>この登録は、ご予約ではありません。</b><br>空きが出ないこともあります。ご連絡したときに、ご都合が合えばご予約になります。</p>
+
+    <h2>お名前</h2>
+    <input id="wname" placeholder="例）山田 太郎" autocomplete="name">
+    <p class="small">診察券のお名前でご入力ください。</p>
+
+    <h2>ご予約の内容</h2>
+    <div class="flex" id="wwhat"></div>
+
+    <h2>今のご予約</h2>
+    <div class="flex" id="whas"></div>
+
+    <h2>来られる曜日・時間帯</h2>
+    <div class="flex"><button type="button" id="wany">いつでもOK</button></div>
+    <p>来られるところを押してください（○が付きます）。</p>
+    <table id="wgrid"></table>
+
+    <h2>いつまで待つか</h2>
+    <div class="flex" id="wuntil"></div>
+
+    <h2>ひとこと（あれば）</h2>
+    <textarea id="wnote" rows="2" maxlength="60" placeholder="例）当日の朝の連絡でも行けます"></textarea>
+
+    <button class="send" id="wsend">この内容で送る</button>
+    <div id="wmsg" style="margin-top:12px;font-size:15px;text-align:center;color:#b91c1c"></div>
+  </div>
+
   <div class="card" id="done" style="display:none">
     <h1>ご希望を受け付けました</h1>
     <p class="note"><b>ご予約ではありません。</b><br>今のご予約も変わりません。</p>
@@ -142,7 +173,8 @@
         await liff.init({ liffId: LIFF_ID });
         if (!liff.isLoggedIn()) return liff.login();
         $('send').disabled = false;
-      } catch (e) { $('msg').textContent = 'LINEアプリの中で開いてください。'; }
+        $('wsend').disabled = false;
+      } catch (e) { $('msg').textContent = $('wmsg').textContent = 'LINEアプリの中で開いてください。'; }
     };
     s.onerror = () => { $('msg').textContent = '読み込めませんでした。電波のよい所でもう一度開いてください。'; };
     document.head.appendChild(s);
@@ -174,6 +206,95 @@
     $('send').disabled = false;
     $('send').textContent = 'この内容で送る';
   };
+  // ===== キャンセル待ち =====
+  // 送る中身(Makeは希望日と同じ): flex='wait', good=来られる時間帯, bad=いつまで(YYYY-MM-DD), note=内容|今の予約|ひとこと
+  const ws = { what: '', has: '', until: '1m', any: false, slots: {} };
+  const WHAT = [['メンテナンス', 'メンテナンス<br><small>クリーニング</small>'], ['治療の続き', '治療の続き'], ['そのほか', 'そのほか']];
+  const HAS = [['早めたい', '予約があり<br><small>早めたい</small>'], ['まだない', 'まだ予約が<br>ない']];
+  const UNTIL = [['2w', '2週間'], ['1m', '1か月'], ['2m', '2か月'], ['', '決めない']];
+  function chips(id, list, key) {
+    const el = $(id);
+    el.textContent = '';
+    list.forEach(([v, l]) => {
+      const b = document.createElement('button');
+      b.type = 'button';
+      b.innerHTML = l;
+      b.className = ws[key] === v ? 'on' : '';
+      b.onclick = () => { ws[key] = v; wdraw(); };
+      el.appendChild(b);
+    });
+  }
+  function wdraw() {
+    chips('wwhat', WHAT, 'what'); chips('whas', HAS, 'has'); chips('wuntil', UNTIL, 'until');
+    $('wany').className = ws.any ? 'on' : '';
+    const t = $('wgrid');
+    t.textContent = '';
+    const head = t.insertRow();
+    head.appendChild(document.createElement('th'));
+    DAYS.forEach(([, l]) => { const th = document.createElement('th'); th.textContent = l; head.appendChild(th); });
+    HALF.forEach(([h, hl]) => {
+      const r = t.insertRow();
+      const th = document.createElement('th'); th.textContent = hl; r.appendChild(th);
+      DAYS.forEach(([d, l]) => {
+        const k = d + h;
+        const b = document.createElement('button');
+        b.type = 'button';
+        b.className = ws.slots[k] ? 'good' : '';
+        b.textContent = ws.slots[k] ? '○' : '－';
+        b.setAttribute('aria-label', l + '曜' + hl + (ws.slots[k] ? ' 来られる' : ''));
+        b.onclick = () => { ws.any = false; ws.slots[k] = !ws.slots[k]; wdraw(); };
+        r.insertCell().appendChild(b);
+      });
+    });
+  }
+  const untilDate = (v) => {
+    if (!v) return '';
+    const d = new Date();
+    if (v === '2w') d.setDate(d.getDate() + 14); else d.setMonth(d.getMonth() + (v === '1m' ? 1 : 2));
+    return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
+  };
+  // LINEで開くと、最初は ?liff.state=%3Fwait%3D1 の形で来ることがある
+  const waitMode = /[?&]wait=1/.test(location.search) || /wait%3D1|wait=1/.test(location.search);
+  if (waitMode) {
+    document.title = 'キャンセル待ちの登録 - いんなみ森田歯科';
+    $('main').style.display = 'none';
+    $('wmain').style.display = '';
+    $('wany').onclick = () => { ws.any = !ws.any; if (ws.any) ws.slots = {}; wdraw(); };
+    wdraw();
+    if (!demo) $('wsend').disabled = true;
+  }
+  $('wsend').onclick = async () => {
+    const name = $('wname').value.trim(), slots = Object.keys(ws.slots).filter((k) => ws.slots[k]).sort(), note = $('wnote').value.trim().replace(/\|/g, '／');
+    $('wmsg').textContent = '';
+    if (!name) { $('wmsg').textContent = 'お名前を入れてください。'; $('wname').focus(); return; }
+    if (!ws.what) { $('wmsg').textContent = 'ご予約の内容を選んでください。'; return; }
+    if (!ws.has) { $('wmsg').textContent = '今のご予約を選んでください。'; return; }
+    if (!ws.any && !slots.length) { $('wmsg').textContent = '「いつでもOK」か、来られる曜日・時間帯を選んでください。'; return; }
+    $('wsend').disabled = true;
+    $('wsend').textContent = '送っています…';
+    try {
+      const until = untilDate(ws.until);
+      if (!demo) {
+        const p = await liff.getProfile();
+        const res = await fetch(WEBHOOK_URL, { method: 'POST', headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ line_user_id: p.userId, line_display_name: p.displayName, patient_name: name, flex: 'wait', good: slots.join(','), bad: until, from_time: '', to_time: '', note: [ws.what, ws.has, note].join('|') }) });
+        if (!res.ok || (await res.json()).ok !== true) throw new Error('送信失敗');
+      }
+      const lines = [name + ' 様', 'キャンセル待ち: ' + ws.what, ws.has === '早めたい' ? '今のご予約を早めたい' : '', '来られる: ' + (slots.length ? text(slots) : 'いつでも'),
+        until ? Number(until.slice(5, 7)) + '/' + Number(until.slice(8, 10)) + 'まで' : '', note].filter(Boolean);
+      $('summary').textContent = '';
+      lines.forEach((l) => { const d = document.createElement('div'); d.textContent = l; $('summary').appendChild(d); });
+      document.querySelector('#done h1').textContent = 'キャンセル待ちを受け付けました';
+      document.querySelector('#done .note').innerHTML = '<b>ご予約ではありません。</b><br>空きが出たら、受付からご連絡します。';
+      $('again').style.display = 'none';
+      $('wmain').style.display = 'none';
+      $('done').style.display = '';
+      scrollTo(0, 0);
+    } catch (e) { $('wmsg').textContent = '送れませんでした。もう一度押すか、受付にお声がけください。'; }
+    $('wsend').disabled = false;
+    $('wsend').textContent = 'この内容で送る';
+  };
+
   $('again').onclick = () => {
     flex = '';
     Object.keys(st).forEach((k) => delete st[k]);
