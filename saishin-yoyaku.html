@@ -1,0 +1,292 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="robots" content="noindex">
+<meta name="description" content="いんなみ森田歯科に通院中の方の、再診のご予約・ご予約の変更の申込みフォームです。">
+<meta property="og:title" content="再診のご予約の申込み - いんなみ森田歯科">
+<meta property="og:description" content="通院中の方の、再診のご予約・ご予約の変更の申込みフォームです。">
+<title>再診のご予約の申込み - いんなみ森田歯科</title>
+<style>
+  body { font-family: -apple-system, BlinkMacSystemFont, "Hiragino Kaku Gothic ProN", "BIZ UDPGothic", sans-serif; background:#f7f7f7; color:#222; margin:0; padding:16px 12px 32px; line-height:1.6; }
+  .card { background:#fff; border-radius:12px; padding:20px 16px; max-width:440px; margin:0 auto; box-shadow:0 1px 4px rgba(0,0,0,.08); }
+  .demo { max-width:408px; margin:0 auto 10px; background:#fef3c7; border-radius:8px; padding:6px 10px; font-size:13px; }
+  h1 { font-size:19px; margin:0 0 8px; }
+  h2 { font-size:16px; margin:22px 0 4px; }
+  p { font-size:14px; margin:0 0 8px; }
+  .note { background:#fff7ed; border-left:4px solid #ea580c; padding:8px 10px; border-radius:4px; }
+  .urgent { background:#fee2e2; border-left:4px solid #b91c1c; padding:8px 10px; border-radius:4px; margin-top:8px; }
+  .small { font-size:13px; color:#555; }
+  input, select, textarea { width:100%; box-sizing:border-box; padding:11px; font-size:16px; border:1px solid #bbb; border-radius:8px; background:#fff; font-family:inherit; color:#222; }
+  .ops { display:flex; flex-wrap:wrap; margin:4px -4px 0; }
+  .ops button { flex:1 1 45%; margin:4px; padding:12px 6px; font-size:15px; font-family:inherit; line-height:1.4; border:1px solid #bbb; border-radius:8px; background:#fff; color:#222; }
+  .ops button.on { background:#15803d; border-color:#14532d; color:#fff; font-weight:700; }
+  .ops.three button { flex-basis:28%; }
+  .wish { border:1px solid #ddd; border-radius:8px; padding:8px 10px 10px; margin-bottom:8px; }
+  .wish b { font-size:14px; }
+  .wish select + select { margin-top:6px; }
+  .bd { display:flex; } .bd select { padding:11px 4px; } #by { flex:0 0 54%; } #bm, #bd { flex:1; width:auto; min-width:0; }
+  .bd select + select { margin-left:6px; }
+  .send { width:100%; margin-top:20px; padding:15px; font-size:17px; font-weight:700; color:#fff; background:#06a34a; border:none; border-radius:8px; }
+  .send:disabled { background:#999; }
+  .back { background:#475569; margin-top:10px; }
+  .call { background:#fff4e5; color:#7c2d12; border:2px solid #f0b27a; border-radius:10px; padding:12px 14px; margin:8px 0 12px; }
+  .call b { display:block; font-size:18px; line-height:1.4; }
+  .call span { display:block; font-size:14px; margin-top:2px; }
+  .call a { display:block; margin-top:10px; padding:12px; text-align:center; background:#c2570c; color:#fff; border-radius:8px; font-size:18px; font-weight:700; text-decoration:none; }
+  .call.stop { background:#ffe9d1; border-color:#e08a3c; }
+  #msg { margin-top:12px; font-size:15px; text-align:center; color:#b91c1c; }
+  dl { margin:0; font-size:15px; }
+  dt { color:#555; font-size:13px; margin-top:8px; }
+  dd { margin:0; font-weight:700; white-space:pre-wrap; overflow-wrap:anywhere; }
+</style>
+</head>
+<body>
+  <div class="demo" id="demo" style="display:none">見本です。送信ボタンを押しても、どこにも送られません。</div>
+
+  <div class="card" id="main">
+    <h1>再診のご予約の申込み</h1>
+    <p class="note"><b>送っただけでは、ご予約は決まりません。</b><br>診療時間内に受付が確認し、LINEで日時をお知らせします。</p>
+    <p class="small">当院に来られたことがある方の申込みです。初めての方は「初診」からお申し込みください。</p>
+
+    <h2>ご用件</h2>
+    <div class="ops" id="kind"></div>
+    <div class="urgent" id="urgent" style="display:none"><b>強い痛み・腫れ・出血があるときは、お電話ください。</b><br>このフォームは、すぐに確認できないことがあります。</div>
+
+    <div id="change" style="display:none">
+      <div class="call" id="warn"><b>📞 3日以内のご予約の変更やキャンセルは、必ずお電話で</b><span><strong id="until"></strong>LINEでは間に合わないことがあります。</span><a href="tel:0897376480">0897-37-6480 に電話する</a></div>
+      <h2>今のご予約の日</h2>
+      <select id="cur"></select>
+      <div class="call stop" id="stop" style="display:none"><b>このご予約の変更は、LINEでは受け付けられません</b><span>3日以内のご予約のため、お電話ください。診療時間外でつながらないときは、次の診療の開始後すぐにお電話ください。</span><a href="tel:0897376480">0897-37-6480 に電話する</a></div>
+    </div>
+
+    <h2>お名前</h2>
+    <input id="name" placeholder="例）山田 太郎" autocomplete="name" maxlength="40">
+    <p class="small">診察券のお名前でご入力ください。ご家族の分は、お一人ずつお送りください。</p>
+
+    <h2>生年月日</h2>
+    <div class="bd"><select id="by" aria-label="年"></select><select id="bm" aria-label="月"></select><select id="bd" aria-label="日"></select></div>
+    <p class="small">同じお名前の方と間違えないために使います。</p>
+
+    <h2>診察券番号（分かれば）</h2>
+    <input id="no" inputmode="numeric" maxlength="8" placeholder="例）1234">
+
+    <h2>ご希望の日時</h2>
+    <div id="wishes"></div>
+    <p class="note" id="need" style="display:none"><b>3日以内の日は空きが少ないため、第3希望まで入れてください。</b><br>ご希望の日時が取れないこともあります。</p>
+    <p class="small">水曜・日曜・祝日は休診です（祝日のある週は水曜も診療します）。</p>
+
+    <h2>担当医のご希望</h2>
+    <div class="ops three" id="dr"></div>
+
+    <h2>ひとこと（あれば）</h2>
+    <textarea id="note" rows="2" maxlength="100" placeholder="例）右下の詰め物が取れました"></textarea>
+
+    <button class="send" id="next">内容を確認する</button>
+    <div id="msg"></div>
+    <p class="small" style="margin-top:14px">お送りいただいた内容は、当院がご予約のために使います。キャンセルは、お電話かLINEのトークでご連絡ください（3日以内のご予約は、必ずお電話で）。</p>
+  </div>
+
+  <div class="card" id="confirm" style="display:none">
+    <h1>この内容でよろしいですか？</h1>
+    <dl id="list"></dl>
+    <button class="send" id="send">この内容で申し込む</button>
+    <div id="msg2" style="margin-top:12px;font-size:15px;text-align:center;color:#b91c1c"></div>
+    <button class="send back" id="back">直す</button>
+  </div>
+
+  <div class="card" id="done" style="display:none">
+    <h1>申込みを受け付けました</h1>
+    <p class="note"><b>まだご予約は決まっていません。</b><br>診療時間内に受付が確認し、LINEで日時をお知らせします。</p>
+    <p>今のご予約がある方は、こちらからお知らせするまで変わりません。</p>
+    <div class="call" id="warn2" style="display:none"><b>📞 3日以内のご予約の変更やキャンセルは、必ずお電話で</b><a href="tel:0897376480">0897-37-6480 に電話する</a></div>
+    <p>このページは閉じて大丈夫です。</p>
+    <button class="send back" id="again">ご家族の分を続けて申し込む</button>
+  </div>
+
+<script>
+  // 公開する時に入れる。どちらも空のうちは見本として動き、何も送らない
+  const LIFF_ID = '2011083644-HaS4xzoD'; // LIFF「再診予約」
+  const WEBHOOK_URL = 'https://hook.us2.make.com/rbssp63rq3t4ocebgv6xr8rvak7yq13i'; // Make「LINE再診予約受信」
+  const KINDS = [['checkup', '定期検診・お掃除'], ['treat', '治療の続き'], ['trouble', '痛み・取れたなど'], ['change', 'ご予約の変更']];
+  const DRS = [['', 'どちらでも'], ['院長', '院長'], ['副院長', '副院長']];
+  // 診療カレンダー(公開する時はサブカルテの設定と合わせる)
+  const HOLIDAYS = ['2027-01-01', '2027-01-11', '2027-02-11', '2027-02-23', '2027-03-22', '2027-04-29', '2027-05-03', '2027-05-04', '2027-05-05', '2027-07-19', '2027-08-11', '2027-09-20', '2027-09-23', '2027-10-11', '2027-11-03', '2027-11-23'];
+  const $ = (id) => document.getElementById(id);
+  const p2 = (n) => String(n).padStart(2, '0');
+  const ymd = (d) => d.getFullYear() + '-' + p2(d.getMonth() + 1) + '-' + p2(d.getDate());
+  const DOW = '日月火水木金土';
+  const label = (s) => { const d = new Date(s + 'T00:00:00'); return (d.getMonth() + 1) + '/' + d.getDate() + '（' + DOW[d.getDay()] + '）'; };
+  function isOpen(d) {
+    if (d.getDay() === 0 || HOLIDAYS.includes(ymd(d))) return false;
+    if (d.getDay() !== 3) return true;
+    for (let i = -2; i <= 4; i++) { const x = new Date(d); x.setDate(d.getDate() + i); if (HOLIDAYS.includes(ymd(x))) return true; }
+    return false;
+  }
+  function openDays(from, n) {
+    const out = [], d = new Date(); d.setHours(0, 0, 0, 0);
+    for (let i = from; i <= n; i++) { const x = new Date(d); x.setDate(d.getDate() + i); if (isOpen(x)) out.push(ymd(x)); }
+    return out;
+  }
+  const days = openDays(1, 92);
+  let ready = false;
+  let kind = '', dr = '';
+
+  function buttons(id, list, get, set) {
+    const box = $(id);
+    box.textContent = '';
+    list.forEach(([v, l]) => {
+      const b = document.createElement('button');
+      b.type = 'button'; b.textContent = l; b.className = get() === v ? 'on' : ''; b.setAttribute('aria-pressed', get() === v);
+      b.onclick = () => { set(v); draw(); };
+      box.appendChild(b);
+    });
+  }
+  function draw() {
+    buttons('kind', KINDS, () => kind, (v) => (kind = v));
+    buttons('dr', DRS, () => dr, (v) => (dr = v));
+    $('urgent').style.display = kind === 'trouble' ? '' : 'none';
+    $('stop').style.display = tooNear() ? '' : 'none';
+    $('warn').style.display = tooNear() ? 'none' : '';
+    $('warn2').style.display = kind === 'change' ? '' : 'none';
+    $('need').style.display = needAll() ? '' : 'none';
+    [2, 3].forEach((n) => ($('wl' + n).textContent = '第' + n + '希望' + (needAll() ? '（必ず）' : '（あれば）')));
+    $('next').disabled = tooNear();
+    $('next').textContent = tooNear() ? 'お電話でご連絡ください' : '内容を確認する';
+    $('change').style.display = kind === 'change' ? '' : 'none';
+  }
+  // 時間帯。土曜は17時まで
+  function parts(date) {
+    if (!date) return [];
+    const sat = new Date(date + 'T00:00:00').getDay() === 6;
+    return sat ? [['am', '午前'], ['pm', '午後（14:30〜17:00）'], ['all', 'いつでも']] : [['am', '午前'], ['pm', '午後（14:30〜16:30）'], ['eve', '夕方（16:30以降）'], ['all', 'いつでも']];
+  }
+  [1, 2, 3].forEach((n) => {
+    const w = document.createElement('div');
+    w.className = 'wish';
+    const t = document.createElement('b'); t.id = 'wl' + n; t.textContent = '第' + n + '希望';
+    const d = document.createElement('select'); d.id = 'd' + n; d.setAttribute('aria-label', '第' + n + '希望の日');
+    d.add(new Option('日を選ぶ', ''));
+    if (n === 1) d.add(new Option('日は問わない（お任せ）', 'any'));
+    days.forEach((x) => d.add(new Option(label(x), x)));
+    const h = document.createElement('select'); h.id = 'h' + n; h.setAttribute('aria-label', '第' + n + '希望の時間帯');
+    d.onchange = () => {
+      h.textContent = '';
+      h.add(new Option('時間帯を選ぶ', ''));
+      (d.value === 'any' ? [['am', '午前'], ['pm', '午後'], ['eve', '夕方（16:30以降）'], ['all', 'いつでも']] : parts(d.value)).forEach(([v, l]) => h.add(new Option(l, v)));
+      h.style.display = d.value ? '' : 'none';
+      if (ready) draw();
+    };
+    w.append(t, d, h);
+    $('wishes').appendChild(w);
+    d.onchange();
+  });
+  $('cur').add(new Option('日を選ぶ', ''));
+  // 今日から3日後まで(と次の診療日)は「直前」。選ぶと電話の案内を出し、先へ進めない
+  const now0 = new Date(); now0.setHours(0, 0, 0, 0);
+  const lim = new Date(now0); lim.setDate(lim.getDate() + 3);
+  const near = [...new Set([ymd(now0), days[0], ...days.filter((x) => x <= ymd(lim))])].sort();
+  [...new Set([...near, ...days])].forEach((x) => $('cur').add(new Option(label(x) + (x === near[0] ? ' 今日' : ''), x)));
+  // 「3日以内」を実際の日付でも出す
+  const last = new Date(Math.max(lim, new Date(near[near.length - 1] + 'T00:00:00')));
+  $('until').textContent = '今日は、' + label(ymd(last)) + 'までのご予約が対象です。';
+  // 3日以内の希望があれば、第3希望まで要る
+  const needAll = () => [1, 2, 3].some((n) => near.includes($('d' + n).value));
+  ready = true;
+  const tooNear = () => kind === 'change' && near.includes($('cur').value);
+  $('cur').onchange = draw;
+  const Y = new Date().getFullYear();
+  const era = (y) => (y >= 2019 ? '令和' + (y === 2019 ? '元' : y - 2018) : y >= 1989 ? '平成' + (y === 1989 ? '元' : y - 1988) : y >= 1926 ? '昭和' + (y === 1926 ? '元' : y - 1925) : '大正' + (y - 1911));
+  $('by').add(new Option('年', '')); for (let y = Y; y >= Y - 105; y--) $('by').add(new Option(y + '（' + era(y) + '）', y));
+  $('bm').add(new Option('月', '')); for (let m = 1; m <= 12; m++) $('bm').add(new Option(m + '月', m));
+  $('bd').add(new Option('日', '')); for (let d = 1; d <= 31; d++) $('bd').add(new Option(d + '日', d));
+  draw();
+
+  const wishText = (n) => { const d = $('d' + n), h = $('h' + n); return d.value ? (d.value === 'any' ? '日は問わない' : label(d.value)) + ' ' + (h.value ? h.selectedOptions[0].textContent : '') : ''; };
+  function show(id) { ['main', 'confirm', 'done'].forEach((x) => ($(x).style.display = x === id ? '' : 'none')); scrollTo(0, 0); }
+
+  $('next').onclick = () => {
+    const bad = (t, el) => { $('msg').textContent = t; if (el) $(el).focus(); };
+    $('msg').textContent = '';
+    if (!kind) return bad('ご用件を選んでください。');
+    if (tooNear()) return bad('お電話でご連絡ください。');
+    if (kind === 'change' && !$('cur').value) return bad('今のご予約の日を選んでください。', 'cur');
+    if (!$('name').value.trim()) return bad('お名前を入れてください。', 'name');
+    const [y, m, d] = [$('by').value, $('bm').value, $('bd').value].map(Number);
+    if (!y || !m || !d) return bad('生年月日を選んでください。', 'by');
+    const b = new Date(y, m - 1, d);
+    if (b.getMonth() !== m - 1 || b > new Date()) return bad('生年月日をご確認ください。', 'bd');
+    if (!$('d1').value) return bad('第1希望の日を選んでください。', 'd1');
+    for (const n of [1, 2, 3]) if ($('d' + n).value && !$('h' + n).value) return bad('第' + n + '希望の時間帯を選んでください。', 'h' + n);
+    if (needAll()) {
+      for (const n of [2, 3]) if (!$('d' + n).value) return bad('3日以内の日をご希望のときは、第' + n + '希望も選んでください。', 'd' + n);
+    }
+    const ws = [1, 2, 3].filter((n) => $('d' + n).value).map((n) => $('d' + n).value + $('h' + n).value);
+    if (new Set(ws).size !== ws.length) return bad('同じ日時の希望が2つあります。別の日か時間帯を選んでください。', 'd2');
+    if ($('d3').value && !$('d2').value) return bad('第2希望から順に入れてください。', 'd2');
+    const rows = [
+      ['ご用件', KINDS.find((x) => x[0] === kind)[1]],
+      ['今のご予約の日', kind === 'change' ? label($('cur').value) : ''],
+      ['お名前', $('name').value.trim() + ' 様'],
+      ['生年月日', y + '年' + m + '月' + d + '日'],
+      ['診察券番号', $('no').value.trim()],
+      ['ご希望の日時', [1, 2, 3].map((n) => (wishText(n) ? '第' + n + ' ' + wishText(n) : '')).filter(Boolean).join('\n')],
+      ['担当医', dr || 'どちらでも'],
+      ['ひとこと', $('note').value.trim()],
+    ];
+    $('list').textContent = '';
+    rows.filter((r) => r[1]).forEach(([t, v]) => {
+      const a = document.createElement('dt'), c = document.createElement('dd');
+      a.textContent = t; c.textContent = v; $('list').append(a, c);
+    });
+    show('confirm');
+  };
+  $('back').onclick = () => show('main');
+  // 日付が変わったままの画面から送ると「直前」の判定がずれるので、開き直してもらう
+  const openedOn = ymd(new Date());
+  const demo = !LIFF_ID || !WEBHOOK_URL;
+  $('demo').style.display = demo ? '' : 'none';
+  if (!demo) {
+    $('send').disabled = true;
+    const s = document.createElement('script');
+    s.src = 'https://static.line-scdn.net/liff/edge/2/sdk.js';
+    s.onload = async () => {
+      try {
+        await liff.init({ liffId: LIFF_ID });
+        if (!liff.isLoggedIn()) return liff.login();
+        $('send').disabled = false;
+      } catch (e) { $('msg').textContent = $('msg2').textContent = 'LINEアプリの中で開いてください。'; }
+    };
+    s.onerror = () => { $('msg').textContent = $('msg2').textContent = '読み込めませんでした。電波のよい所でもう一度開いてください。'; };
+    document.head.appendChild(s);
+  }
+  const wishData = (n) => { const d = $('d' + n), h = $('h' + n); return d.value ? (d.value === 'any' ? '日は問わない' : d.value) + ' ' + h.selectedOptions[0].textContent : ''; };
+  function payload() {
+    return { patient_name: $('name').value.trim(), birthday: $('by').value + '-' + p2($('bm').value) + '-' + p2($('bd').value), patient_no: $('no').value.normalize('NFKC').replace(/\D/g, ''), kind, cur_date: kind === 'change' ? $('cur').value : '', wish1: wishData(1), wish2: wishData(2), wish3: wishData(3), doctor: dr, note: $('note').value.trim() };
+  }
+  $('send').onclick = async () => {
+    if (ymd(new Date()) !== openedOn) { alert('日付が変わったため、もう一度入力をお願いします。'); location.reload(); return; }
+    $('msg2').textContent = '';
+    $('send').disabled = true;
+    $('send').textContent = '送っています…';
+    try {
+      if (!demo) {
+        const p = await liff.getProfile();
+        const res = await fetch(WEBHOOK_URL, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ line_user_id: p.userId, line_display_name: p.displayName, ...payload() }) });
+        if (!res.ok || (await res.json()).ok !== true) throw new Error('送信失敗');
+      }
+      show('done');
+    } catch (e) { $('msg2').textContent = '送れませんでした。もう一度押すか、お電話（0897-37-6480）でご連絡ください。'; }
+    $('send').disabled = false;
+    $('send').textContent = 'この内容で申し込む';
+  };
+  $('again').onclick = () => {
+    kind = ''; dr = '';
+    ['name', 'no', 'note', 'by', 'bm', 'bd', 'cur', 'd1', 'd2', 'd3'].forEach((i) => ($(i).value = ''));
+    [1, 2, 3].forEach((n) => $('d' + n).onchange());
+    draw(); show('main');
+  };
+</script>
+</body>
+</html>
