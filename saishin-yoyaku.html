@@ -76,7 +76,7 @@
     <h2>ご希望の日時</h2>
     <div id="wishes"></div>
     <p class="note" id="need" style="display:none"><b>3日以内の日は空きが少ないため、第3希望まで入れてください。</b><br>ご希望の日時が取れないこともあります。</p>
-    <p class="small">水曜・日曜・祝日は休診です（祝日のある週は水曜も診療します）。</p>
+    <p class="small">水曜・日曜・祝日は休診です（祝日のある週は水曜に診療することがあります。その場合は受付からご案内します）。</p>
 
     <h2>担当医のご希望</h2>
     <div class="ops three" id="dr"></div>
@@ -121,9 +121,8 @@
   const label = (s) => { const d = new Date(s + 'T00:00:00'); return (d.getMonth() + 1) + '/' + d.getDate() + '（' + DOW[d.getDay()] + '）'; };
   function isOpen(d) {
     if (d.getDay() === 0 || HOLIDAYS.includes(ymd(d))) return false;
-    if (d.getDay() !== 3) return true;
-    for (let i = -2; i <= 4; i++) { const x = new Date(d); x.setDate(d.getDate() + i); if (HOLIDAYS.includes(ymd(x))) return true; }
-    return false;
+    // 水曜は選べない。祝日のある週に水曜を診療するときは、受付からご案内する
+    return d.getDay() !== 3;
   }
   function openDays(from, n) {
     const out = [], d = new Date(); d.setHours(0, 0, 0, 0);
