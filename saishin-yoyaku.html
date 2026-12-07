@@ -4,9 +4,9 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta name="robots" content="noindex">
-<meta name="description" content="いんなみ森田歯科に通院中の方の、再診のご予約・ご予約の変更の申込みフォームです。">
+<meta name="description" content="いんなみ森田歯科に通院中の方の、再診のご予約の申込みフォームです。">
 <meta property="og:title" content="再診のご予約の申込み - いんなみ森田歯科">
-<meta property="og:description" content="通院中の方の、再診のご予約・ご予約の変更の申込みフォームです。">
+<meta property="og:description" content="通院中の方の、再診のご予約の申込みフォームです。">
 <title>再診のご予約の申込み - いんなみ森田歯科</title>
 <style>
   body { font-family: -apple-system, BlinkMacSystemFont, "Hiragino Kaku Gothic ProN", "BIZ UDPGothic", sans-serif; background:#f7f7f7; color:#222; margin:0; padding:16px 12px 32px; line-height:1.6; }
@@ -49,6 +49,7 @@
     <h1>再診のご予約の申込み</h1>
     <p class="note"><b>送っただけでは、ご予約は決まりません。</b><br>診療時間内に受付が確認し、LINEで日時をお知らせします。</p>
     <p class="small">当院に来られたことがある方の申込みです。初めての方は「初診」からお申し込みください。</p>
+    <div class="call"><b>📞 ご予約の変更は、お電話でお願いします</b><span>LINEでは、ご予約の変更は受け付けていません。</span><a href="tel:0897376480">0897-37-6480 に電話する</a></div>
 
     <h2>ご用件</h2>
     <div class="ops" id="kind"></div>
@@ -85,7 +86,7 @@
 
     <button class="send" id="next">内容を確認する</button>
     <div id="msg"></div>
-    <p class="small" style="margin-top:14px">お送りいただいた内容は、当院がご予約のために使います。キャンセルは、お電話かLINEのトークでご連絡ください（3日以内のご予約は、必ずお電話で）。</p>
+    <p class="small" style="margin-top:14px">お送りいただいた内容は、当院がご予約のために使います。ご予約の変更は、お電話でお願いします。キャンセルは、前日の診療時間内までに、お電話かLINEのトークでご連絡ください。</p>
   </div>
 
   <div class="card" id="confirm" style="display:none">
@@ -109,7 +110,7 @@
   // 公開する時に入れる。どちらも空のうちは見本として動き、何も送らない
   const LIFF_ID = '2011083644-HaS4xzoD'; // LIFF「再診予約」
   const WEBHOOK_URL = 'https://hook.us2.make.com/rbssp63rq3t4ocebgv6xr8rvak7yq13i'; // Make「LINE再診予約受信」
-  const KINDS = [['checkup', '定期検診・お掃除'], ['treat', '治療の続き'], ['trouble', '痛み・取れたなど'], ['change', 'ご予約の変更']];
+  const KINDS = [['checkup', '定期検診・お掃除'], ['treat', '治療の続き'], ['trouble', '痛み・取れたなど']];
   const DRS = [['', 'どちらでも'], ['院長', '院長'], ['副院長', '副院長']];
   // 診療カレンダー(公開する時はサブカルテの設定と合わせる)
   const HOLIDAYS = ['2027-01-01', '2027-01-11', '2027-02-11', '2027-02-23', '2027-03-22', '2027-04-29', '2027-05-03', '2027-05-04', '2027-05-05', '2027-07-19', '2027-08-11', '2027-09-20', '2027-09-23', '2027-10-11', '2027-11-03', '2027-11-23'];
