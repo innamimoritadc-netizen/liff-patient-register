@@ -1,0 +1,84 @@
+{
+ "as_of": "2026-12-21T04:26:02.535Z",
+ "made_at": "2026-12-22T03:44:55.623Z",
+ "days": [
+  {
+   "date": "2026-12-23",
+   "label": "12/23(水)",
+   "status": "closed",
+   "times": []
+  },
+  {
+   "date": "2026-12-24",
+   "label": "12/24(木)",
+   "status": "open",
+   "times": [
+    "16時半"
+   ]
+  },
+  {
+   "date": "2026-12-25",
+   "label": "12/25(金)",
+   "status": "open",
+   "times": []
+  },
+  {
+   "date": "2026-12-26",
+   "label": "12/26(土)",
+   "status": "open",
+   "times": []
+  },
+  {
+   "date": "2026-12-28",
+   "label": "12/28(月)",
+   "status": "open",
+   "times": []
+  },
+  {
+   "date": "2026-12-29",
+   "label": "12/29(火)",
+   "status": "open",
+   "times": [
+    "14時半"
+   ]
+  },
+  {
+   "date": "2026-12-30",
+   "label": "12/30(水)",
+   "status": "closed",
+   "times": []
+  },
+  {
+   "date": "2026-12-31",
+   "label": "12/31(木)",
+   "status": "closed",
+   "times": []
+  },
+  {
+   "date": "2027-01-01",
+   "label": "1/1(金)",
+   "status": "closed",
+   "times": []
+  },
+  {
+   "date": "2027-01-02",
+   "label": "1/2(土)",
+   "status": "closed",
+   "times": []
+  },
+  {
+   "date": "2027-01-04",
+   "label": "1/4(月)",
+   "status": "closed",
+   "times": []
+  },
+  {
+   "date": "2027-01-05",
+   "label": "1/5(火)",
+   "status": "open",
+   "times": [
+    "14時半"
+   ]
+  }
+ ]
+}
