@@ -38,6 +38,14 @@
   .hide { display:none; }
   .done { text-align:center; font-size:15px; line-height:1.8; }
   .done b { color:#1f5f57; font-size:18px; }
+  /* 2週間分の空きの目安(2026-12-21) */
+  #aki h2 { margin-bottom:4px; }
+  #aki table { width:100%; border-collapse:collapse; font-size:14px; margin-top:8px; }
+  #aki td { border-top:1px solid #e3eceb; padding:6px 4px; vertical-align:top; }
+  #aki td.d { white-space:nowrap; width:6.5em; color:#1f5f57; font-weight:bold; }
+  #aki td.d.sat { color:#2563eb; }
+  #aki .ok { color:#15803d; font-weight:bold; }
+  #aki .ask, #aki .off { color:#888; }
 </style>
 </head>
 <body>
@@ -91,6 +99,12 @@
 
   <!-- 3. ご希望日時 -->
   <section id="step3" class="hide">
+    <div id="aki" class="card hide">
+      <h2>ご案内できそうな時間（目安）</h2>
+      <p class="note" style="margin:0">ここに無い日時でもご案内できることがあります。また、ここにある時間でもご案内できないことがあります。ご希望の日時をそのままお選びください。</p>
+      <table id="akiTable"></table>
+      <p class="note" id="akiAsOf"></p>
+    </div>
     <div class="card">
       <ul class="note" style="margin-top:0;padding-left:1.2em">
         <li>平日の夕方（17時以降）と土曜日は大変込み合っており、予約が埋まっていることが多いです。</li>
@@ -228,6 +242,28 @@
   };
 
   $('next1').addEventListener('click', () => show(2));
+
+  // 2週間分の空きの目安(医院のミニPCが1日2回 aki.json を置く。読めなければ出さない。2026-12-21)
+  fetch('aki.json?t=' + Date.now(), { cache: 'no-store' })
+    .then(r => r.ok ? r.json() : null)
+    .then(a => {
+      if (!a || !Array.isArray(a.days) || !a.days.length) return;
+      const now = new Date(Date.now() + 9 * 3600000);
+      const today = now.getUTCFullYear() + '-' + pad(now.getUTCMonth() + 1) + '-' + pad(now.getUTCDate());
+      const rows = a.days.filter(x => x.date > today);
+      if (!rows.length) return;
+      const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+      $('akiTable').innerHTML = rows.map(x => {
+        const v = x.status === 'closed' ? '<span class="off">休診</span>'
+          : x.status === 'unknown' ? '<span class="ask">お電話でご確認ください</span>'
+          : x.times && x.times.length ? '<span class="ok">' + x.times.map(esc).join('・') + '</span>'
+          : '<span class="ask">ご相談ください</span>';
+        return '<tr><td class="d' + (/\(土\)/.test(x.label) ? ' sat' : '') + '">' + esc(x.label) + '</td><td>' + v + '</td></tr>';
+      }).join('');
+      if (a.as_of) { const t = new Date(a.as_of); const j = new Date(t.getTime() + 9 * 3600000); $('akiAsOf').textContent = (j.getUTCMonth() + 1) + '/' + j.getUTCDate() + ' ' + j.getUTCHours() + ':' + pad(j.getUTCMinutes()) + '時点のご予約をもとにしています。'; }
+      $('aki').classList.remove('hide');
+    })
+    .catch(() => {});
 
   // 生年月日は 年・月・日 の選択式（スマホでは回転式の選択になる）
   (function () {
