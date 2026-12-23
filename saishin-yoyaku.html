@@ -76,7 +76,7 @@
     <h2>ご希望の日時</h2>
     <div id="wishes"></div>
     <p class="note" id="need" style="display:none"><b>3日以内の日は空きが少ないため、第3希望まで入れてください。</b><br>ご希望の日時が取れないこともあります。</p>
-    <p class="small">水曜・日曜・祝日は休診です（祝日のある週は水曜に診療することがあります。その場合は受付からご案内します）。</p>
+    <p class="small">水曜・日曜・祝日は休診です。祝日のある週は水曜に診療することがあり、診療する水曜は選べます。</p>
 
     <h2>担当医のご希望</h2>
     <div class="ops three" id="dr"></div>
@@ -119,9 +119,10 @@
   const HOLIDAYS = ['2027-01-01', '2027-01-11', '2027-02-11', '2027-02-23', '2027-03-22', '2027-04-29', '2027-05-03', '2027-05-04', '2027-05-05', '2027-07-19', '2027-08-11', '2027-09-20', '2027-09-23', '2027-10-11', '2027-11-03', '2027-11-23'];
   // 臨時の休診日。サブカルテの「休診」が aki.json で1日2回届く。読めない時も選べないよう、年末年始はここにも書く(2026-12-23 院長)
   const CLOSED = new Set(['2026-12-30', '2026-12-31', '2027-01-01', '2027-01-02', '2027-01-03', '2027-01-04']);
+  let CAL = {}; // 予約管理の診療予定(1日2回届く)。休診は null、診療日は { end, off }
   try {
     const r = await fetch('aki.json?t=' + Date.now(), { cache: 'no-store', signal: AbortSignal.timeout(3000) });
-    if (r.ok) ((await r.json()).closed || []).forEach((x) => CLOSED.add(x));
+    if (r.ok) { const a = await r.json(); CAL = a.cal || {}; (a.closed || []).forEach((x) => CLOSED.add(x)); }
   } catch (e) { /* 読めない時は上の日付だけ */ }
   const $ = (id) => document.getElementById(id);
   const p2 = (n) => String(n).padStart(2, '0');
@@ -129,8 +130,9 @@
   const DOW = '日月火水木金土';
   const label = (s) => { const d = new Date(s + 'T00:00:00'); return (d.getMonth() + 1) + '/' + d.getDate() + '（' + DOW[d.getDay()] + '）'; };
   function isOpen(d) {
+    if (ymd(d) in CAL) return !!CAL[ymd(d)] && parts(ymd(d)).length > 1;
+    // ここから下は、診療予定を読めない時だけ
     if (d.getDay() === 0 || HOLIDAYS.includes(ymd(d)) || CLOSED.has(ymd(d))) return false;
-    // 水曜は選べない。祝日のある週に水曜を診療するときは、受付からご案内する
     return d.getDay() !== 3;
   }
   function openDays(from, n) {
@@ -165,9 +167,28 @@
     $('next').textContent = tooNear() ? 'お電話でご連絡ください' : '内容を確認する';
     $('change').style.display = kind === 'change' ? '' : 'none';
   }
-  // 時間帯。土曜は17時まで
+  // 時間帯。土曜と、17時までに終わる日は夕方なし。休診の時刻がある日は、残りの時間だけ出す
   function parts(date) {
     if (!date) return [];
+    const c = CAL[date];
+    if (c) {
+      const early = c.end <= '17:00';
+      const list = [['am', '午前', '09:15', '12:45'], ['pm', '午後', '14:30', early ? c.end : '16:30']];
+      if (!early) list.push(['eve', '夕方', '16:30', c.end]);
+      const min = (t) => t.slice(0, 2) * 60 + +t.slice(3);
+      const out = [];
+      list.forEach(([v, l, s0, e0]) => {
+        let s = s0, e = e0;
+        (c.off || []).forEach(([a, b]) => {
+          if (b <= s || a >= e) return;
+          if (min(a) - min(s) >= min(e) - min(b)) e = a; else s = b; // 休診の前と後の、長い方を残す
+        });
+        if (min(e) - min(s) < 30) return;
+        const cut = s !== s0 || e !== e0 || (v === 'eve' && e < '18:30');
+        out.push([v, l + (cut || v === 'pm' ? '（' + s.replace(/^0/, '') + '〜' + e + '）' : v === 'eve' ? '（16:30以降）' : '')]);
+      });
+      return [...out, ['all', 'いつでも']];
+    }
     const sat = new Date(date + 'T00:00:00').getDay() === 6;
     return sat ? [['am', '午前'], ['pm', '午後（14:30〜17:00）'], ['all', 'いつでも']] : [['am', '午前'], ['pm', '午後（14:30〜16:30）'], ['eve', '夕方（16:30以降）'], ['all', 'いつでも']];
   }
