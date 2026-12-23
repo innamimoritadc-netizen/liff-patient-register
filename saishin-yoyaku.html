@@ -18,6 +18,7 @@
   .note { background:#fff7ed; border-left:4px solid #ea580c; padding:8px 10px; border-radius:4px; }
   .urgent { background:#fee2e2; border-left:4px solid #b91c1c; padding:8px 10px; border-radius:4px; margin-top:8px; }
   .small { font-size:13px; color:#555; }
+  .notes { margin:0 0 10px; padding-left:1.3em; }
   input, select, textarea { width:100%; box-sizing:border-box; padding:11px; font-size:16px; border:1px solid #bbb; border-radius:8px; background:#fff; font-family:inherit; color:#222; }
   .ops { display:flex; flex-wrap:wrap; margin:4px -4px 0; }
   .ops button { flex:1 1 45%; margin:4px; padding:12px 6px; font-size:15px; font-family:inherit; line-height:1.4; border:1px solid #bbb; border-radius:8px; background:#fff; color:#222; }
@@ -74,9 +75,14 @@
     <input id="no" inputmode="numeric" maxlength="8" placeholder="例）1234">
 
     <h2>ご希望の日時</h2>
+    <ul class="small notes">
+      <li>平日の夕方（17時以降）と土曜日は大変込み合っており、予約が埋まっていることが多いです。ご案内が2週間後以降になることもあります。</li>
+      <li>第3希望までご入力いただくと、ご予約がスムーズです。</li>
+      <li>予約の状況によっては、ご希望に添えないことがあります。その場合は、別の日時をご案内します。</li>
+      <li>水曜・日曜・祝日は休診です。祝日のある週は水曜に診療することがあり、診療する水曜は選べます。</li>
+    </ul>
     <div id="wishes"></div>
     <p class="note" id="need" style="display:none"><b>3日以内の日は空きが少ないため、第3希望まで入れてください。</b><br>ご希望の日時が取れないこともあります。</p>
-    <p class="small">水曜・日曜・祝日は休診です。祝日のある週は水曜に診療することがあり、診療する水曜は選べます。</p>
 
     <h2>担当医のご希望</h2>
     <div class="ops three" id="dr"></div>
