@@ -107,6 +107,7 @@
   </div>
 
 <script>
+(async () => {
   // 公開する時に入れる。どちらも空のうちは見本として動き、何も送らない
   const LIFF_ID = '2011083644-HaS4xzoD'; // LIFF「再診予約」
   const WEBHOOK_URL = 'https://hook.us2.make.com/rbssp63rq3t4ocebgv6xr8rvak7yq13i'; // Make「LINE再診予約受信」
@@ -116,13 +117,19 @@
   const DRS = [['', 'どちらでも'], ['院長', '院長'], ['副院長', '副院長']];
   // 診療カレンダー(公開する時はサブカルテの設定と合わせる)
   const HOLIDAYS = ['2027-01-01', '2027-01-11', '2027-02-11', '2027-02-23', '2027-03-22', '2027-04-29', '2027-05-03', '2027-05-04', '2027-05-05', '2027-07-19', '2027-08-11', '2027-09-20', '2027-09-23', '2027-10-11', '2027-11-03', '2027-11-23'];
+  // 臨時の休診日。サブカルテの「休診」が aki.json で1日2回届く。読めない時も選べないよう、年末年始はここにも書く(2026-12-23 院長)
+  const CLOSED = new Set(['2026-12-30', '2026-12-31', '2027-01-01', '2027-01-02', '2027-01-03', '2027-01-04']);
+  try {
+    const r = await fetch('aki.json?t=' + Date.now(), { cache: 'no-store', signal: AbortSignal.timeout(3000) });
+    if (r.ok) ((await r.json()).closed || []).forEach((x) => CLOSED.add(x));
+  } catch (e) { /* 読めない時は上の日付だけ */ }
   const $ = (id) => document.getElementById(id);
   const p2 = (n) => String(n).padStart(2, '0');
   const ymd = (d) => d.getFullYear() + '-' + p2(d.getMonth() + 1) + '-' + p2(d.getDate());
   const DOW = '日月火水木金土';
   const label = (s) => { const d = new Date(s + 'T00:00:00'); return (d.getMonth() + 1) + '/' + d.getDate() + '（' + DOW[d.getDay()] + '）'; };
   function isOpen(d) {
-    if (d.getDay() === 0 || HOLIDAYS.includes(ymd(d))) return false;
+    if (d.getDay() === 0 || HOLIDAYS.includes(ymd(d)) || CLOSED.has(ymd(d))) return false;
     // 水曜は選べない。祝日のある週に水曜を診療するときは、受付からご案内する
     return d.getDay() !== 3;
   }
@@ -292,6 +299,7 @@
     [1, 2, 3].forEach((n) => $('d' + n).onchange());
     draw(); show('main');
   };
+})();
 </script>
 </body>
 </html>
