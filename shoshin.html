@@ -110,7 +110,7 @@
         <li>平日の夕方（17時以降）と土曜日は大変込み合っており、予約が埋まっていることが多いです。</li>
         <li>第3希望までご入力いただくと、ご予約がスムーズです。</li>
         <li>予約の状況によっては、ご希望に添えないことがあります。その場合は、別の日時をご案内します。</li>
-        <li>水曜・日曜・祝日は休診です。</li>
+        <li>水曜・日曜・祝日は休診です。祝日のある週は水曜に診療することがあり、診療する水曜は選べます。</li>
       </ul>
       <label class="f">第1希望<span class="req">必須</span></label>
       <div class="row"><select id="d1"></select><select id="t1"></select></div>
@@ -165,6 +165,7 @@
   const CLOSED_WEEKDAYS = [0, 3];  // 日・水
   // 臨時休診日。サブカルテの「休診」が aki.json で1日2回届く(下の fetch)。読めない時も選べないよう、年末年始はここにも書く(2026-12-23 院長)
   const CLOSED_DATES = ['2026-12-30', '2026-12-31', '2027-01-01', '2027-01-02', '2027-01-03', '2027-01-04'];
+  let CAL = {}; // 予約管理の診療予定(aki.json で1日2回届く)。休診は null、診療日は { end, off }
   const SLOTS_WEEKDAY = ["9:00～9:30","9:30～10:00","10:00～10:30","10:30～11:00","11:00～11:30","11:30～12:00","12:00～12:30","12:30～13:00","14:30～15:00","15:00～15:30","15:30～16:00","16:00～16:30","16:30～17:00","17:00～17:30","17:30～18:00","18:00～18:30"];
   const SLOTS_SATURDAY = SLOTS_WEEKDAY.slice(0, 13); // 土曜は17時まで
   const CONCERNS = ["痛み・しみる","詰め物・被せ物がとれた","歯ぐきの腫れ・出血","検診・クリーニング","入れ歯","矯正の相談","子どもの歯","その他"];
@@ -189,12 +190,19 @@
   }
   const isHoliday = d => { const y = d.getUTCFullYear(); return (holidayCache[y] = holidayCache[y] || holidaysOf(y)).includes(ymd(d)); };
 
+  // その日に選べる時間。早く終わる日と、休診の時刻にかかる分は出さない
+  function slotsOf(date, sat) {
+    const c = CAL[date], base = sat ? SLOTS_SATURDAY : SLOTS_WEEKDAY;
+    if (!c) return base;
+    return base.filter(x => { const [s, e] = x.split('～').map(t => t.padStart(5, '0')); return e <= c.end && !(c.off || []).some(([a, b]) => s < b && e > a); });
+  }
   function openDays() {
     const now = new Date(Date.now() + 9 * 3600000); // 日本時間
     const today = new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), now.getUTCDate()));
     const out = [];
     for (let i = 1; i <= DAYS_AHEAD; i++) {
       const d = new Date(today.getTime() + i * 86400000);
+      if (ymd(d) in CAL) { if (CAL[ymd(d)] && slotsOf(ymd(d), d.getUTCDay() === 6).length) out.push(d); continue; }
       if (CLOSED_WEEKDAYS.includes(d.getUTCDay()) || CLOSED_DATES.includes(ymd(d)) || isHoliday(d)) continue;
       out.push(d);
     }
@@ -218,20 +226,26 @@
   $('agree').addEventListener('change', e => { $('next1').disabled = !e.target.checked; });
   CONCERNS.forEach(c => { const l = document.createElement('label'); l.innerHTML = '<input type="checkbox" value="' + c + '">' + c; $('concerns').appendChild(l); });
 
-  const days = openDays();
-  [1,2,3].forEach(i => {
-    const ds = $('d' + i), ts = $('t' + i);
-    ds.innerHTML = '<option value="">' + (i === 1 ? '日付を選ぶ' : '（なし）') + '</option>' +
-      days.map(d => '<option value="' + ymd(d) + '" data-sat="' + (d.getUTCDay() === 6 ? 1 : 0) + '">' + label(d) + '</option>').join('');
-    const fillTimes = () => {
-      const opt = ds.options[ds.selectedIndex];
-      const slots = opt && opt.dataset.sat === '1' ? SLOTS_SATURDAY : SLOTS_WEEKDAY;
-      ts.innerHTML = '<option value="">時間</option><option value="何時でも">何時でも</option><option value="午前">午前</option><option value="午後">午後</option>' +
-        slots.map(s => '<option>' + s + '</option>').join('');
-    };
-    ds.addEventListener('change', fillTimes);
-    fillTimes();
-  });
+  const fillTimes = i => {
+    const ds = $('d' + i), ts = $('t' + i), opt = ds.options[ds.selectedIndex];
+    const slots = opt && opt.value ? slotsOf(opt.value, opt.dataset.sat === '1') : SLOTS_WEEKDAY;
+    const am = slots.some(s => parseInt(s) < 13), pm = slots.some(s => parseInt(s) >= 13);
+    ts.innerHTML = '<option value="">時間</option><option value="何時でも">何時でも</option>' + (am ? '<option value="午前">午前</option>' : '') + (pm ? '<option value="午後">午後</option>' : '') +
+      slots.map(s => '<option>' + s + '</option>').join('');
+  };
+  function fillDays3() {
+    const days = openDays();
+    [1,2,3].forEach(i => {
+      const ds = $('d' + i), ts = $('t' + i), keepD = ds.value, keepT = ts.value;
+      ds.innerHTML = '<option value="">' + (i === 1 ? '日付を選ぶ' : '（なし）') + '</option>' +
+        days.map(d => '<option value="' + ymd(d) + '" data-sat="' + (d.getUTCDay() === 6 ? 1 : 0) + '">' + label(d) + '</option>').join('');
+      if ([...ds.options].some(o => o.value === keepD)) ds.value = keepD;
+      fillTimes(i);
+      if (ds.value && [...ts.options].some(o => o.value === keepT)) ts.value = keepT;
+    });
+  }
+  fillDays3();
+  [1,2,3].forEach(i => $('d' + i).addEventListener('change', () => fillTimes(i)));
   const wish = i => {
     const d = $('d' + i).value; if (!d) return '';
     const t = $('t' + i).value || '何時でも';
@@ -248,8 +262,8 @@
   fetch('aki.json?t=' + Date.now(), { cache: 'no-store' })
     .then(r => r.ok ? r.json() : null)
     .then(a => {
-      // サブカルテで休診にした日は、希望日から外す
-      if (a && Array.isArray(a.closed)) [1,2,3].forEach(i => [...$('d' + i).options].forEach(o => { if (a.closed.includes(o.value)) o.remove(); }));
+      // 予約管理の診療予定に合わせて、選べる日と時間を作り直す
+      if (a && a.cal) { CAL = a.cal; fillDays3(); }
       if (!a || !Array.isArray(a.days) || !a.days.length) return;
       const now = new Date(Date.now() + 9 * 3600000);
       const today = now.getUTCFullYear() + '-' + pad(now.getUTCMonth() + 1) + '-' + pad(now.getUTCDate());
