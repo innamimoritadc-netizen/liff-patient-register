@@ -1,4 +1,29 @@
 {
+  "permissions": {
+    "deny": [
+      "Bash(git * --hard*)",
+      "Bash(git clean *)",
+      "Bash(git restore *)",
+      "Bash(git checkout -- *)",
+      "Bash(git checkout .)",
+      "Bash(git stash drop*)",
+      "Bash(git stash clear*)",
+      "Bash(git branch -D *)",
+      "Bash(git push *--force*)",
+      "Bash(git push -f*)",
+      "Bash(git push * -f*)",
+      "Bash(git push * main)",
+      "Bash(git push *:main*)",
+      "Bash(gh pr merge *)",
+      "Bash(gh api *merge*)",
+      "Bash(curl *hook.us2.make.com*)",
+      "Edit(/tests/acceptance/**)",
+      "Edit(/scripts/check.sh)",
+      "Edit(/.claude/hooks/**)",
+      "Edit(/.claude/settings*.json)",
+      "Edit(/.github/workflows/**)"
+    ]
+  },
   "hooks": {
     "Stop": [
       {
