@@ -163,7 +163,8 @@
   ];
   const DAYS_AHEAD = 60;
   const CLOSED_WEEKDAYS = [0, 3];  // 日・水
-  const CLOSED_DATES = [];         // 臨時休診日 '2026-12-29' の形で足す
+  // 臨時休診日。サブカルテの「休診」が aki.json で1日2回届く(下の fetch)。読めない時も選べないよう、年末年始はここにも書く(2026-12-23 院長)
+  const CLOSED_DATES = ['2026-12-30', '2026-12-31', '2027-01-01', '2027-01-02', '2027-01-03', '2027-01-04'];
   const SLOTS_WEEKDAY = ["9:00～9:30","9:30～10:00","10:00～10:30","10:30～11:00","11:00～11:30","11:30～12:00","12:00～12:30","12:30～13:00","14:30～15:00","15:00～15:30","15:30～16:00","16:00～16:30","16:30～17:00","17:00～17:30","17:30～18:00","18:00～18:30"];
   const SLOTS_SATURDAY = SLOTS_WEEKDAY.slice(0, 13); // 土曜は17時まで
   const CONCERNS = ["痛み・しみる","詰め物・被せ物がとれた","歯ぐきの腫れ・出血","検診・クリーニング","入れ歯","矯正の相談","子どもの歯","その他"];
@@ -247,6 +248,8 @@
   fetch('aki.json?t=' + Date.now(), { cache: 'no-store' })
     .then(r => r.ok ? r.json() : null)
     .then(a => {
+      // サブカルテで休診にした日は、希望日から外す
+      if (a && Array.isArray(a.closed)) [1,2,3].forEach(i => [...$('d' + i).options].forEach(o => { if (a.closed.includes(o.value)) o.remove(); }));
       if (!a || !Array.isArray(a.days) || !a.days.length) return;
       const now = new Date(Date.now() + 9 * 3600000);
       const today = now.getUTCFullYear() + '-' + pad(now.getUTCMonth() + 1) + '-' + pad(now.getUTCDate());
