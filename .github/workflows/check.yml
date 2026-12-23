@@ -1,0 +1,18 @@
+# PRごとに画面テストを実行する。mainに直接入る aki.json の自動更新では動かない
+name: check
+on:
+  pull_request:
+permissions:
+  contents: read
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+      - run: bash scripts/check.sh
