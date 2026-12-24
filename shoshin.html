@@ -63,6 +63,12 @@
     <button id="recheck">友だち追加しました（次へ）</button>
   </section>
 
+  <!-- 年内の締め切りのお知らせ(2026-12-24)。時刻は下の YEAR_END -->
+  <div id="yearEnd" class="card hide" style="border:2px solid #f39c4a">
+    <h2>年内の初診のご予約は締め切りました</h2>
+    <p class="policy" style="padding-left:0">1月5日（火）以降の日で、お申し込みいただけます。<br>急な痛み・腫れのときは、お電話（0897-37-6480）でご相談ください。</p>
+  </div>
+
   <!-- 1. キャンセルポリシーの同意 -->
   <section id="step1">
     <div class="card">
@@ -165,6 +171,10 @@
   const CLOSED_WEEKDAYS = [0, 3];  // 日・水
   // 臨時休診日。サブカルテの「休診」が aki.json で1日2回届く(下の fetch)。読めない時も選べないよう、年末年始はここにも書く(2026-12-23 院長)
   const CLOSED_DATES = ['2026-12-30', '2026-12-31', '2027-01-01', '2027-01-02', '2027-01-03', '2027-01-04'];
+  // 年内の初診の締め切り(2026-12-24 院長)。from の時刻から、last までの日を選べなくする。年が明けるとお知らせも消える
+  const YEAR_END = { from: '2026-12-24T17:00:00+09:00', last: '2026-12-31' };
+  const yearEndClosed = () => Date.now() >= Date.parse(YEAR_END.from) && Date.now() < Date.parse(YEAR_END.last + 'T24:00:00+09:00');
+  const tooSoon = date => yearEndClosed() && date <= YEAR_END.last;
   let CAL = {}; // 予約管理の診療予定(aki.json で1日2回届く)。休診は null、診療日は { end, off }
   const SLOTS_WEEKDAY = ["9:00～9:30","9:30～10:00","10:00～10:30","10:30～11:00","11:00～11:30","11:30～12:00","12:00～12:30","12:30～13:00","14:30～15:00","15:00～15:30","15:30～16:00","16:00～16:30","16:30～17:00","17:00～17:30","17:30～18:00","18:00～18:30"];
   const SLOTS_SATURDAY = SLOTS_WEEKDAY.slice(0, 13); // 土曜は17時まで
@@ -202,6 +212,7 @@
     const out = [];
     for (let i = 1; i <= DAYS_AHEAD; i++) {
       const d = new Date(today.getTime() + i * 86400000);
+      if (tooSoon(ymd(d))) continue;
       if (ymd(d) in CAL) { if (CAL[ymd(d)] && slotsOf(ymd(d), d.getUTCDay() === 6).length) out.push(d); continue; }
       if (CLOSED_WEEKDAYS.includes(d.getUTCDay()) || CLOSED_DATES.includes(ymd(d)) || isHoliday(d)) continue;
       out.push(d);
@@ -245,6 +256,7 @@
     });
   }
   fillDays3();
+  $('yearEnd').classList.toggle('hide', !yearEndClosed());
   [1,2,3].forEach(i => $('d' + i).addEventListener('change', () => fillTimes(i)));
   const wish = i => {
     const d = $('d' + i).value; if (!d) return '';
@@ -267,7 +279,7 @@
       if (!a || !Array.isArray(a.days) || !a.days.length) return;
       const now = new Date(Date.now() + 9 * 3600000);
       const today = now.getUTCFullYear() + '-' + pad(now.getUTCMonth() + 1) + '-' + pad(now.getUTCDate());
-      const rows = a.days.filter(x => x.date > today);
+      const rows = a.days.filter(x => x.date > today && !tooSoon(x.date));
       if (!rows.length) return;
       const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
       $('akiTable').innerHTML = rows.map(x => {
@@ -354,6 +366,12 @@
   $('submit').addEventListener('click', async () => {
     if (notFriend) { await checkFriend(true); if (notFriend) return; }
     const concern = [...document.querySelectorAll('#concerns input:checked')].map(c => c.value).join('、');
+    // 締め切りの前から開いていた画面
+    if ([1,2,3].some(i => $('d' + i).value && tooSoon($('d' + i).value))) {
+      fillDays3();
+      $('yearEnd').classList.remove('hide');
+      return setStatus('年内の初診のご予約は締め切りました。1月5日以降の日を選び直してください。', 'error');
+    }
     if (!$('d1').value) return setStatus('第1希望の日付を選んでください。', 'error');
     if (!concern) return setStatus('ご相談の内容を1つ以上選んでください。', 'error');
     if (!profile) return setStatus('LINEの情報を読み込めませんでした。LINEアプリの中で開き直してください。', 'error');
