@@ -94,7 +94,7 @@ main{ flex:1; padding:24px 20px 20px; display:flex; flex-direction:column; gap:1
 .goal-badge{ font-size:13px; font-weight:700; text-align:center; }
 .goal-badge.excellent{ color:var(--accent-strong); }
 .goal-badge.min{ color:var(--accent); }
-.goal-badge.under{ color:var(--active); }
+.goal-badge.under{ color:var(--text-muted); }
 .section-title{ font-size:12px; font-weight:700; letter-spacing:.06em; color:var(--text-muted); margin:4px 2px 0; }
 .history{ background:var(--surface); border:1px solid var(--border); border-radius:16px; overflow:hidden; box-shadow:var(--shadow); }
 .history-row{ display:flex; justify-content:space-between; align-items:center; padding:13px 18px; border-bottom:1px solid var(--border); font-size:14px; gap:10px; }
@@ -119,6 +119,82 @@ main{ flex:1; padding:24px 20px 20px; display:flex; flex-direction:column; gap:1
 .save-box.failed{ background:#fdecea; border:1px solid #c0392b; border-radius:12px; padding:14px; color:var(--text); text-align:left; }
 .save-box.failed b{ color:#a93226; font-size:15px; }
 .retry-btn{ width:100%; margin-top:10px; padding:13px; border:none; border-radius:12px; background:#a93226; color:#fff; font-size:15px; font-weight:700; font-family:inherit; }
+.goal-line{ font-size:12px; color:var(--text-muted); text-align:center; }
+.goal-line b{ color:var(--accent-strong); }
+/* これまでの記録(カレンダー) */
+.cal-head{ display:flex; align-items:center; justify-content:space-between; }
+.cal-head b{ font-family:"Zen Kaku Gothic New",sans-serif; font-size:17px; }
+.cal-nav{ width:44px; height:44px; border:1px solid var(--border); border-radius:12px; background:var(--surface); color:var(--accent-strong); font-size:20px; cursor:pointer; }
+.cal-nav:disabled{ opacity:.3; }
+.cal-sum{ display:flex; gap:8px; }
+.cal-sum div{ flex:1; background:var(--surface-2); border-radius:12px; padding:9px 4px; text-align:center; font-size:11px; color:var(--text-muted); }
+.cal-sum b{ display:block; font-size:16px; color:var(--text); font-variant-numeric:tabular-nums; }
+.cal{ display:grid; grid-template-columns:repeat(7,minmax(0,1fr)); gap:4px; }
+.cal-w{ text-align:center; font-size:11px; color:var(--text-muted); }
+.cal-d{ min-height:50px; border-radius:9px; padding:3px 0; text-align:center; font-size:11px; color:var(--text-muted); background:var(--surface-2); font-variant-numeric:tabular-nums; }
+.cal-d b{ display:block; font-size:14px; line-height:1.25; }
+.cal-d i{ display:block; font-style:normal; font-size:10.5px; line-height:1.2; }
+.cal-d.future{ background:none; opacity:.55; }
+.cal-d.today{ outline:2px solid var(--accent-strong); }
+.cal-d.l1{ background:#e9f5f1; color:#3c6d63; }
+.cal-d.l2{ background:#bfe3da; color:#174f46; }
+.cal-d.l3{ background:var(--accent-strong); color:#fff; }
+.cal-legend{ font-size:11.5px; color:var(--text-muted); line-height:1.7; }
+/* レベルアップ */
+.game{ background:var(--surface); border-radius:24px; box-shadow:var(--shadow); overflow:hidden; }
+.scene{ position:relative; height:176px; }
+.scene-bg{ position:absolute; inset:0; width:100%; height:100%; }
+.game-main{ position:absolute; left:16px; top:50px; width:46%; }
+.game-lv{ font-family:"Zen Kaku Gothic New",sans-serif; font-weight:900; font-size:46px; color:#8f2f3f; line-height:1; white-space:nowrap; }
+.game-lv small{ font-size:17px; }
+.game-name{ font-size:15px; font-weight:700; color:#5d2430; margin-top:7px; line-height:1.35; }
+.hero-btn{ position:absolute; right:14px; bottom:10px; width:142px; height:142px; padding:0; border:none; background:none; cursor:pointer; -webkit-tap-highlight-color:transparent; }
+.hero-btn svg{ width:100%; height:100%; }
+.hero-btn:focus-visible{ outline:3px solid #8f2f3f; border-radius:20px; }
+.hero-btn.jump{ animation:jump .6s ease-out; }
+@keyframes jump{ 0%{ transform:scale(1.06,.9); } 35%{ transform:translateY(-22px) scale(.96,1.05); } 75%{ transform:scale(1.05,.94); } 100%{ transform:none; } }
+.game-foot{ padding:12px 16px 14px; }
+.game-bar{ height:10px; border-radius:999px; background:var(--surface-2); overflow:hidden; }
+.game-bar div{ height:100%; border-radius:999px; background:#f2b632; }
+.game-next{ font-size:12px; color:var(--text-muted); margin-top:5px; }
+.badges{ display:grid; grid-template-columns:repeat(5,minmax(0,1fr)); gap:6px; }
+.badge{ border-radius:10px; padding:7px 2px; text-align:center; font-size:10.5px; line-height:1.35; background:var(--surface-2); color:var(--text-muted); }
+.badge b{ display:block; font-size:17px; line-height:1.3; }
+.badge.got{ background:#fdf0cc; color:#6b4a00; font-weight:700; }
+.game-how{ font-size:11.5px; color:var(--text-muted); margin-top:2px; line-height:1.6; }
+.lvup{ position:fixed; inset:0; background:rgba(20,50,44,.72); display:flex; align-items:center; justify-content:center; z-index:9; padding:24px; }
+.lvup-box{ background:#fff; border-radius:24px; padding:26px 24px; text-align:center; max-width:320px; width:100%; animation:pop .35s ease-out; }
+.lvup-box svg{ width:150px; height:150px; }
+.lvup-box h2{ font-family:"Zen Kaku Gothic New",sans-serif; font-weight:900; font-size:26px; color:#c47f00; margin:4px 0; }
+.lvup-box p{ margin:4px 0 16px; font-size:15px; font-weight:700; }
+.lvup-box{ position:relative; overflow:hidden; }
+.lvup-box > *{ position:relative; }
+.confetti{ position:absolute !important; inset:0; pointer-events:none; }
+.confetti i{ position:absolute; top:-14px; width:9px; height:13px; border-radius:2px; animation:fall 1.7s ease-in forwards; }
+@keyframes fall{ to{ transform:translateY(460px) rotate(520deg); opacity:.2; } }
+@keyframes pop{ from{ transform:scale(.6); opacity:0; } to{ transform:none; opacity:1; } }
+@media (prefers-reduced-motion:reduce){ .lvup-box, .hero-btn.jump, .confetti i{ animation:none; } }
+.demo-flag{ background:#fff6d8; border:1px solid #ecd48a; border-radius:14px; padding:12px 14px; font-size:13px; line-height:1.7; text-align:center; }
+.demo-flag b{ font-size:15px; }
+.sub-btn{ width:100%; border:2px solid var(--accent); border-radius:14px; padding:13px 8px; font-size:15px; font-weight:700; font-family:"Zen Kaku Gothic New",sans-serif; background:var(--surface); color:var(--accent-strong); cursor:pointer; }
+.sub-btn:disabled, .demo-btns .add-btn:disabled{ opacity:.45; }
+.demo-btns{ display:flex; gap:10px; }
+.demo-btns button{ flex:1; }
+.demo .cal-nav{ visibility:hidden; }
+.stages{ display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:10px 6px; text-align:center; font-size:11.5px; font-weight:700; }
+.stages svg{ width:84px; height:84px; }
+.tickets{ display:flex; flex-direction:column; gap:10px; }
+.ticket{ border:2px dashed #cfdad6; border-radius:14px; padding:12px 14px; font-size:13.5px; line-height:1.6; color:var(--text-muted); }
+.ticket b{ display:block; font-size:15px; }
+.ticket.got{ border-color:#e0a520; background:#fff6d8; color:#5a4200; }
+.ticket.got b{ font-family:"Zen Kaku Gothic New",sans-serif; font-size:19px; font-weight:900; }
+.ticket button{ margin-top:10px; }
+.lvup-gift{ background:#fff6d8; border-radius:12px; padding:10px; color:#5a4200; }
+.secret{ display:flex; align-items:center; justify-content:center; width:72px; height:72px; margin:6px auto; border-radius:50%; background:var(--surface-2); color:#9db3ab; font-size:34px; font-weight:900; }
+.stages small{ display:block; font-weight:400; color:var(--text-muted); }
+.info-card{ background:var(--surface); border:1px solid var(--border); border-radius:16px; padding:18px 20px; font-size:14px; line-height:1.8; }
+.info-card h2{ font-family:"Zen Kaku Gothic New",sans-serif; font-size:17px; margin:0 0 6px; color:var(--accent-strong); }
+.info-card a{ display:block; text-align:center; margin-top:12px; padding:12px; border-radius:12px; background:var(--surface-2); color:var(--accent-strong); font-weight:700; text-decoration:none; }
 </style>
 </head>
 <body>
@@ -158,7 +234,26 @@ let settingsByPatient = {};  // patient_name -> 医院で決めた装置と目�
 let turnsTodayByPatient = {}; // patient_name -> 今日ネジを回した回数
 let turnsBeforeByPatient = {}; // patient_name -> 回し始めの日から昨日までの合計回数
 let savesByPatient = {};     // patient_name -> 保存の状態 {body, state, running}
-let rowsByPatient = {};      // patient_name -> 過去の記録 [{date, turns}]
+let rowsByPatient = {};      // patient_name -> 過去の記録 [{date, total_minutes, turns}]
+let histBack = 0;            // これまでの記録: 何か月前を見ているか
+
+let ticketsByPatient = {};   // patient_name -> {券のレベル: 受け取った日}
+
+// 券を受け取った印は、日付の代わりに「ticket10」と書いた行で届く。日ごとの記録とは分ける
+function takeTicket(row){
+  const m = /^ticket(\d+)$/.exec(row.date || '');
+  if(!m) return false;
+  const d = String(row.total_minutes || '').padStart(8,'0');
+  (ticketsByPatient[row.patient_name] = ticketsByPatient[row.patient_name] || {})[m[1]] = d.slice(0,4) + '-' + d.slice(4,6) + '-' + d.slice(6,8);
+  return true;
+}
+// サブカルテから届く古い記録の累計(ortho-wear/saved.js と同じ並び)。届いていなければ null
+function savedOf(name){
+  const a = String((settingsByPatient[name] || {}).saved || '').split('|');
+  if(!/^\d{4}-\d{2}-\d{2}$/.test(a[0])) return null;
+  const n = i => Number(a[i]) || 0;
+  return { before:a[0], points:n(1), topDays:n(2), goodDays:n(3), days:n(4), bestRun:n(5), run:n(6), last:a[7] || '', tickets:a[8] || '' };
+}
 
 function todayStr(){
   const d = new Date();
@@ -188,12 +283,22 @@ function settingOf(name){
   };
 }
 
+// いつも「おためし」を開くLINE(医院の説明用)。IDそのものは書かず、SHA-256 だけを置く
+const DEMO_LINES = ['992777d0ae2b381f8e3fbfeff944f46d94c1e7be57c4caa3f93cf470fd4a7de2'];
+async function isDemoLine(id){
+  try{
+    const buf = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(id));
+    return DEMO_LINES.includes([...new Uint8Array(buf)].map(b => b.toString(16).padStart(2,'0')).join(''));
+  } catch(err){ return false; }
+}
+
 async function init(){
   try{
     await liff.init({ liffId: LIFF_ID });
     if(!liff.isLoggedIn()){ liff.login(); return; }
     const profile = await liff.getProfile();
     lineUserId = profile.userId;
+    if(await isDemoLine(lineUserId)){ startDemo(false); return; }
 
     const res = await fetch(PATIENTS_API, {
       method: 'POST',
@@ -204,8 +309,7 @@ async function init(){
     patients = (data.patients || []).filter(p => p.patient_name);
 
     if(patients.length === 0){
-      patientNameArea.textContent = '';
-      mainArea.innerHTML = '<div class="status-msg">お子様の登録が見つかりませんでした。受付にご確認ください。</div>';
+      startDemo(false);
       return;
     }
 
@@ -213,7 +317,7 @@ async function init(){
 
     const today = todayStr();
     (data.today_totals || []).forEach(row => {
-      if(!row || !row.patient_name) return;
+      if(!row || !row.patient_name || takeTicket(row)) return;
       (rowsByPatient[row.patient_name] = rowsByPatient[row.patient_name] || []).push(row);
       if(row.date === today){
         baseMinutesByPatient[row.patient_name] = Number(row.total_minutes) || 0;
@@ -228,6 +332,7 @@ async function init(){
         .filter(r => r.date < today && (!st.start || r.date >= st.start))
         .reduce((sum, r) => sum + (Number(r.turns) || 0), 0);
     });
+    patients.forEach(p => resendTickets(p.patient_name));
     renderTabs();
     renderMain();
   } catch(err){
@@ -250,6 +355,8 @@ function renderTabs(){
   patientTabs.querySelectorAll('.patient-tab').forEach(btn => {
     btn.addEventListener('click', () => {
       currentIndex = Number(btn.dataset.index);
+      histBack = 0;
+      ticketOpen = 0;
       renderTabs();
       renderMain();
     });
@@ -265,8 +372,363 @@ function applianceNote(st){
     + '</div>';
 }
 
+// ===== これまでの記録(月ごとのカレンダー)。Make には約3か月分だけ残っている =====
+function histValues(name, st){
+  const isTurns = st.mode === 'turns';
+  const map = new Map();
+  (rowsByPatient[name] || []).forEach(r => {
+    const v = Number(isTurns ? r.turns : r.total_minutes) || 0;
+    if(v > 0) map.set(r.date, v);
+  });
+  const now = isTurns
+    ? (turnsTodayByPatient[name] || 0)
+    : (baseMinutesByPatient[name] || 0) + entriesByPatient[name].reduce((sum,e) => sum + durationOf(e), 0);
+  if(now > 0) map.set(todayStr(), now); else map.delete(todayStr());
+  return map;
+}
+function levelOf(v, st){
+  if(st.mode === 'turns') return v >= st.perDay ? 2 : 1;
+  return v >= st.top ? 3 : v >= st.min ? 2 : 1;
+}
+function renderHistory(name, st){
+  const box = document.getElementById('histBox');
+  if(!box) return;
+  const isTurns = st.mode === 'turns';
+  const map = histValues(name, st);
+  const today = todayStr();
+  const p = n => String(n).padStart(2,'0');
+  const now = new Date();
+  const first = new Date(now.getFullYear(), now.getMonth() - histBack, 1);
+  const ym = first.getFullYear() + '-' + p(first.getMonth()+1);
+  const oldest = [...map.keys()].sort()[0] || today;
+  const lastDay = new Date(first.getFullYear(), first.getMonth()+1, 0).getDate();
+
+  const vals = [...map].filter(([d]) => d.slice(0,7) === ym).map(([,v]) => v);
+  const sum = vals.reduce((a,b) => a+b, 0);
+  const good = vals.filter(v => levelOf(v, st) >= 2).length;
+
+  let cells = ['日','月','火','水','木','金','土'].map(w => '<div class="cal-w">'+w+'</div>').join('');
+  for(let i=0; i<first.getDay(); i++) cells += '<div></div>';
+  for(let d=1; d<=lastDay; d++){
+    const key = ym + '-' + p(d);
+    const v = map.get(key);
+    const lv = v ? levelOf(v, st) : 0;
+    const text = !v ? '' : isTurns ? v + '回' : Math.floor(v/60) + ':' + p(v%60);
+    cells += '<div class="cal-d l'+lv+(key===today?' today':'')+(key>today?' future':'')+'">'+d
+      + (v ? '<b>'+['','○','◎','★'][lv]+'</b><i>'+text+'</i>' : '') + '</div>';
+  }
+
+  box.innerHTML = `
+    <div class="cal-head">
+      <button class="cal-nav" id="histPrev" aria-label="前の月" ${ym > oldest.slice(0,7) ? '' : 'disabled'}>‹</button>
+      <b>${first.getFullYear()}年${first.getMonth()+1}月</b>
+      <button class="cal-nav" id="histNext" aria-label="次の月" ${histBack > 0 ? '' : 'disabled'}>›</button>
+    </div>
+    <div class="cal-sum">
+      <div>記録した日<b>${vals.length}日</b></div>
+      <div>${isTurns ? '1日'+st.perDay+'回できた日' : '目標を達成'}<b>${good}日</b></div>
+      <div>${isTurns ? 'この月の合計' : '1日の平均'}<b>${vals.length ? (isTurns ? sum+'回' : fmtHours(Math.round(sum/vals.length))) : '—'}</b></div>
+    </div>
+    <div class="cal">${cells}</div>
+    <div class="cal-legend">${isTurns
+      ? '◎ 1日'+st.perDay+'回できた日　○ 記録した日'
+      : (st.top > st.min ? '★ '+fmtHours(st.top)+'以上　' : '')+'◎ '+fmtHours(st.min)+'以上　○ 記録した日'}<br>
+      約3か月前までの記録が見られます${isTurns ? '' : '。平均は記録した日だけで計算しています'}</div>`;
+  document.getElementById('histPrev').addEventListener('click', () => { histBack++; renderHistory(name, st); });
+  document.getElementById('histNext').addEventListener('click', () => { histBack--; renderHistory(name, st); });
+}
+
+// ===== レベルアップ(子ども向け)。記録から毎回計算する =====
+// 1日の点: ◎3点 ○2点 △1点。休んでも減らない。長くつけるほど得、にはしない(1日3点まで)
+// ネジの装置は、決められた回数ちょうどの日が2点。多く回しても点は増えない
+const STAGES = [[1,'はの たまご'],[3,'はの こども'],[6,'はの ヒーロー'],[10,'はの ゆうしゃ'],[15,'はの おうさま'],[22,'でんせつの はのおう']];
+let bestLevel = {}; // patient_name -> この画面を開いてからの最高レベル
+const MOUTH_NAMES = ['マウピーの たまご','マウピー','ヒーロー マウピー','ゆうしゃ マウピー','おうさま マウピー','でんせつの マウピー'];
+function isMouth(st){ return /プレオルソ|マウスピース/.test(st.label); }
+function hasGame(st){ return !/アライナー|リテーナー|保定/.test(st.label); } // 大人が多い装置には出さない
+function gameOf(name, st){
+  const map = histValues(name, st);
+  const isTurns = st.mode === 'turns';
+  // 古い分は累計から始め、累計に入っている日は数えない
+  const old = savedOf(name);
+  let { points, topDays, goodDays, run, bestRun, last: prev } = old || { points:0, topDays:0, goodDays:0, run:0, bestRun:0, last:'' };
+  [...map.keys()].filter(d => !old || d >= old.before).sort().forEach(d => {
+    const v = map.get(d), lv = levelOf(v, st);
+    const good = isTurns ? v === st.perDay : lv >= 2;
+    points += isTurns ? (good ? 2 : 1) : lv;
+    if(lv === 3) topDays++;
+    if(good) goodDays++;
+    const next = prev ? new Date(prev + 'T12:00:00') : null;
+    if(next) next.setDate(next.getDate() + 1);
+    const p = n => String(n).padStart(2,'0');
+    const isNext = next && next.getFullYear() + '-' + p(next.getMonth()+1) + '-' + p(next.getDate()) === d;
+    run = good ? (isNext ? run + 1 : 1) : 0;
+    bestRun = Math.max(bestRun, run);
+    prev = d;
+  });
+  let level = 1, rest = points;
+  while(rest >= 4 + 2*level){ rest -= 4 + 2*level; level++; }
+  let stage = 0;
+  STAGES.forEach((s,i) => { if(level >= s[0]) stage = i; });
+  const badges = [
+    ['🌱','はじめての<br>きろく', goodDays + map.size + (old ? old.days : 0) >= 1],
+    ['🔥','3日<br>つづけて', bestRun >= 3],
+    ['🚀','7日<br>つづけて', bestRun >= 7],
+    ['🏅','20日<br>たっせい', goodDays >= 20],
+    isTurns ? ['💎','40日<br>たっせい', goodDays >= 40] : ['💎','★を<br>10回', topDays >= 10]
+  ];
+  return { level, rest, need: 4 + 2*level, stage, title: isMouth(st) ? MOUTH_NAMES[stage] : STAGES[stage][1], mouth: isMouth(st), badges };
+}
+function heroSvg(stage, mouth){
+  const gold = stage >= 5;
+  const id = 'hg' + stage + (mouth ? 'm' : 't');
+  const col = gold ? ['#fff6cf','#ffcf4a','#c98a12'] : mouth ? ['#d9f4ff','#7fcbef','#2f86b5'] : ['#ffffff','#e3f1ee','#7fb5a9'];
+  const line = 'stroke="' + col[2] + '" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"';
+  const def = '<defs><linearGradient id="'+id+'" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="'+col[0]+'"/><stop offset="1" stop-color="'+col[1]+'"/></linearGradient></defs>';
+  const fill = 'fill="url(#'+id+')"';
+  const open = '<svg viewBox="0 0 120 120" overflow="visible" aria-hidden="true">' + def;
+  const shadow = '<ellipse cx="60" cy="112" rx="34" ry="5" fill="#1e2b28" opacity=".12"/>';
+  const star = (x,y,r,c) => '<path transform="translate('+x+' '+y+') scale('+r+')" d="M0-10L2.9-3.1L10-3.1L4.3 1.6L6.2 9L0 4.8L-6.2 9L-4.3 1.6L-10-3.1L-2.9-3.1Z" fill="'+c+'"/>';
+  const spark = (x,y,r) => '<path transform="translate('+x+' '+y+') scale('+r+')" d="M0-8Q1-1 8 0Q1 1 0 8Q-1 1-8 0Q-1-1 0-8Z" fill="#ffd54d"/>';
+  const cheeks = '<ellipse cx="33" cy="64" rx="5.5" ry="3.6" fill="#ff9d9d" opacity=".75"/><ellipse cx="87" cy="64" rx="5.5" ry="3.6" fill="#ff9d9d" opacity=".75"/>';
+  const eye = x => '<ellipse cx="'+x+'" cy="54" rx="5.6" ry="7.2" fill="#23343a"/><circle cx="'+(x+1.8)+'" cy="51" r="2.4" fill="#fff"/><circle cx="'+(x-1.8)+'" cy="57" r="1.2" fill="#fff"/>';
+  const face = eye(45) + eye(75) + cheeks + '<path d="M52 60Q60 63 68 60Q67 71 60 71Q53 71 52 60Z" fill="#8f2f3f"/><path d="M55.5 68Q60 64.5 64.5 68Q62.5 71 60 71Q57.5 71 55.5 68Z" fill="#ff8b93"/>';
+
+  // たまご: すやすや眠っていて、少しひびが入っている
+  if(stage === 0) return open + shadow
+    + '<path d="M60 12C82 12 97 48 97 72C97 96 81 110 60 110C39 110 23 96 23 72C23 48 38 12 60 12Z" '+fill+' '+line+'/>'
+    + '<circle cx="42" cy="38" r="6" fill="#ffd874"/><circle cx="80" cy="46" r="7.5" fill="#ffb3b3"/><circle cx="35" cy="86" r="7" fill="#a7e0c4"/><circle cx="78" cy="95" r="5.5" fill="#ffd874"/>'
+    + '<path d="M46 24L53 33L60 23L67 34L75 25" fill="none" '+line+'/>'
+    + '<path d="M40 64Q45 69 50 64M70 64Q75 69 80 64" fill="none" stroke="#23343a" stroke-width="3" stroke-linecap="round"/>'
+    + '<ellipse cx="35" cy="73" rx="5" ry="3.2" fill="#ff9d9d" opacity=".75"/><ellipse cx="85" cy="73" rx="5" ry="3.2" fill="#ff9d9d" opacity=".75"/>'
+    + '<path d="M56 74Q60 78 64 74" fill="none" stroke="#23343a" stroke-width="2.6" stroke-linecap="round"/>'
+    + '<path d="M33 52Q36 36 44 27" fill="none" stroke="#fff" stroke-width="5" stroke-linecap="round" opacity=".8"/></svg>';
+
+  const body = mouth
+    ? '<path d="M16 57C16 33 36 26 60 26C84 26 104 33 104 57L102 88C101 105 81 105 79 91C77 80 72 78 60 78C48 78 43 80 41 91C39 105 19 105 18 88Z" '+fill+' '+line+'/>'
+      + [27,38,49.3,60.7,72,83,93].map((x,i) => '<ellipse cx="'+(x)+'" cy="'+[43,37,34.5,34.5,34.5,37,43][i]+'" rx="4.3" ry="3.4" fill="#fff" opacity=".75"/>').join('')
+      + '<path d="M23 66L24.5 84M97 66L95.5 84" stroke="#fff" stroke-width="4" stroke-linecap="round" opacity=".6"/>'
+    : '<path d="M60 31C45 18 18 23 18 52C18 73 29 78 33 98C36 113 48 112 50 96C52 84 68 84 70 96C72 112 84 113 87 98C91 78 102 73 102 52C102 23 75 18 60 31Z" '+fill+' '+line+'/>'
+      + '<path d="M27 50Q27 36 38 32" fill="none" stroke="#fff" stroke-width="5" stroke-linecap="round" opacity=".9"/>';
+  const armDown = '<path d="M17 68Q6 72 7 82M103 68Q114 72 113 82" fill="none" stroke="'+col[2]+'" stroke-width="11" stroke-linecap="round"/><path d="M17 68Q6 72 7 82M103 68Q114 72 113 82" fill="none" stroke="'+col[1]+'" stroke-width="6" stroke-linecap="round"/>';
+  const armUp = '<path d="M18 62Q7 58 7 45M102 62Q113 58 113 45" fill="none" stroke="'+col[2]+'" stroke-width="11" stroke-linecap="round"/><path d="M18 62Q7 58 7 45M102 62Q113 58 113 45" fill="none" stroke="'+col[1]+'" stroke-width="6" stroke-linecap="round"/>';
+  const wrap = (s, inner) => '<g transform="translate('+(60-60*s)+' '+(110-110*s)+') scale('+s+')">' + inner + '</g>';
+
+  // こども: われた殻に入った、小さな赤ちゃん
+  if(stage === 1) return open + shadow + wrap(.78, armUp + body + face
+    + '<path d="M60 27Q58 12 44 9Q46 24 60 27Q62 10 77 7Q75 23 60 27Z" fill="#74c96b" stroke="#3f9449" stroke-width="2.5" stroke-linejoin="round"/>')
+    + '<path d="M20 78L31 87L41 77L51 87L60 77L69 87L79 77L89 87L100 78C101 101 84 112 60 112C36 112 19 101 20 78Z" fill="#fff8e6" stroke="#d8b566" stroke-width="3" stroke-linejoin="round"/><circle cx="42" cy="98" r="4.5" fill="#ffd874"/><circle cx="78" cy="99" r="5" fill="#ffb3b3"/></svg>';
+
+  // ヒーロー: 赤いマントとマスク、胸に星、両手をあげる
+  if(stage === 2) return open + shadow + wrap(.92,
+    '<path d="M28 44Q-2 78 6 108Q22 98 34 108Q48 98 60 108Q72 98 86 108Q98 98 114 108Q122 78 92 44Z" fill="#f05a4f" stroke="#b5332c" stroke-width="3" stroke-linejoin="round"/>'
+    + armUp + body
+    + '<path d="M27 53Q31 42 45 43Q55 43 60 48Q65 43 75 43Q89 42 93 53Q90 66 76 65Q66 64 60 58Q54 64 44 65Q30 66 27 53Z" fill="#ffd23f" stroke="#cf9a10" stroke-width="2"/>'
+    + face.replace(cheeks, '')
+    + '<circle cx="60" cy="24" r="10" fill="#f05a4f" stroke="#b5332c" stroke-width="2.5"/>' + star(60,24,.68,'#fff')) + '</svg>';
+
+  // ゆうしゃ: かぶと、歯ブラシの剣、歯の盾
+  if(stage === 3) return open + shadow + wrap(.95,
+    '<path d="M26 60Q6 86 12 108Q60 96 108 108Q114 86 94 60Z" fill="#3f7fd0" stroke="#255a9c" stroke-width="3" stroke-linejoin="round"/>'
+    + armDown + body + face
+    + '<path d="M22 43Q24 14 60 13Q96 14 98 43Q80 33 60 33Q40 33 22 43Z" fill="#d7dee6" stroke="#77879a" stroke-width="3" stroke-linejoin="round"/><path d="M55 14Q52 3 60 0Q80-4 84 9Q74 6 66 14Z" fill="#f05a4f" stroke="#b5332c" stroke-width="2.5" stroke-linejoin="round"/><circle cx="60" cy="24" r="5" fill="#ffd23f" stroke="#cf9a10" stroke-width="2"/>'
+    + '<g transform="rotate(14 108 74)"><rect x="104.5" y="38" width="7" height="58" rx="3.5" fill="#ff9d3c" stroke="#c96d13" stroke-width="2"/><rect x="101" y="18" width="14" height="22" rx="4" fill="#fff" stroke="#7fa7c4" stroke-width="2"/><path d="M104 23H112M104 28H112M104 33H112" stroke="#8fd0f0" stroke-width="2.5"/><rect x="99" y="76" width="18" height="6" rx="3" fill="#ffd23f" stroke="#cf9a10" stroke-width="2"/></g>'
+    + '<path d="M-2 66Q14 66 17 60Q20 66 36 66Q37 92 17 101Q-3 92-2 66Z" fill="#fff" stroke="#255a9c" stroke-width="3.5" stroke-linejoin="round"/><path d="M17 73C12 69 6 71 7 78C8 83 10 84 11 89C12 93 15 92 15.5 88Q17 85 18.5 88C19 92 22 93 23 89C24 84 26 83 27 78C28 71 22 69 17 73Z" fill="#8fd0f0"/>') + '</svg>';
+
+  const crown = (y, big) => '<g transform="translate(0 '+y+')"><path d="M33 30L28 3L45 15L60-4L75 15L92 3L87 30Q60 22 33 30Z" fill="#ffd23f" stroke="#cf9a10" stroke-width="3" stroke-linejoin="round"/><circle cx="60" cy="16" r="4.6" fill="#f0506a"/><circle cx="43" cy="20" r="3.2" fill="#4fb6e8"/><circle cx="77" cy="20" r="3.2" fill="#4fb6e8"/><circle cx="28" cy="3" r="3.6" fill="#fff3b8" stroke="#cf9a10" stroke-width="2"/><circle cx="60" cy="-4" r="4.2" fill="#fff3b8" stroke="#cf9a10" stroke-width="2"/><circle cx="92" cy="3" r="3.6" fill="#fff3b8" stroke="#cf9a10" stroke-width="2"/></g>';
+  const robe = (c1, c2) => '<path d="M24 60Q-4 88 4 110Q60 100 116 110Q124 88 96 60Z" fill="'+c1+'" stroke="'+c2+'" stroke-width="3" stroke-linejoin="round"/><path d="M6 107Q60 97 114 107" fill="none" stroke="'+c2+'" stroke-width="14" stroke-linecap="round"/><path d="M6 107Q60 97 114 107" fill="none" stroke="#fffaf0" stroke-width="9" stroke-linecap="round"/>';
+  const wand = '<path d="M112 100L108 44" stroke="#cf9a10" stroke-width="7" stroke-linecap="round"/><path d="M112 100L108 44" stroke="#ffd23f" stroke-width="3.5" stroke-linecap="round"/><circle cx="107" cy="35" r="10" fill="#fff" stroke="#cf9a10" stroke-width="2.5"/>' + star(107,35,.7,'#f0506a');
+
+  // おうさま: 大きな王冠、白いふちの赤いマント、つえ
+  if(stage === 4) return open + shadow + wrap(.9, robe('#c8324a','#8d1c30') + armDown + body + face + crown(2) + wand) + '</svg>';
+
+  // でんせつ: 金色の体、羽、うしろの光、王冠
+  const rays = [-90,-60,-30,0,30,60,90].map(a => '<path d="M60 58L51-10L69-10Z" fill="#ffd95a" opacity=".6" transform="rotate('+a+' 60 58)"/>').join('');
+  const wing = '<path d="M24 64Q-2 60-14 28Q0 34 6 30Q-2 20-4 8Q20 16 32 46Z" fill="#fff" stroke="#b79be0" stroke-width="3" stroke-linejoin="round"/><path d="M6 30Q16 36 22 48M-6 40Q6 50 20 54" fill="none" stroke="#d5c3f0" stroke-width="2.5" stroke-linecap="round"/>';
+  return open + shadow + wrap(.82, rays + '<circle cx="60" cy="58" r="48" fill="#fff6cf" opacity=".7"/>' + wing + '<g transform="translate(120 0) scale(-1 1)">' + wing + '</g>' + robe('#8a5bd0','#5b3596') + armDown + body + face + crown(0) + wand)
+    + spark(14,22,1) + spark(104,14,.8) + spark(10,74,.7) + spark(110,84,.7) + '</svg>';
+}
+function mouthScene(){
+  const teeth = (y, h, up) => [0,1,2,3,4,5,6,7].map(i => {
+    const w = 46, x = i*48 - 1;
+    return '<rect x="'+x+'" y="'+(up ? y-14 : y)+'" width="'+w+'" height="'+(h+14)+'" rx="13" fill="#fff" stroke="#f3c9c6" stroke-width="2"/>';
+  }).join('');
+  return '<svg class="scene-bg" viewBox="0 0 382 176" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><rect width="382" height="176" fill="#ffdcd8"/><ellipse cx="191" cy="96" rx="150" ry="54" fill="#ffc9c5"/>'
+    + teeth(14, 14, true) + '<path d="M0 0H382V13Q358 24 334 13Q310 24 286 13Q262 24 238 13Q214 24 190 13Q166 24 142 13Q118 24 94 13Q70 24 46 13Q22 24 0 13Z" fill="#f08f90"/>'
+    + teeth(146, 30, false) + '</svg>';
+}
+function gameCard(name, st){
+  if(!hasGame(st)) return '';
+  const g = gameOf(name, st);
+  return '<div class="game" id="gameBox"><div class="scene">' + mouthScene()
+    + '<div class="game-main"><div class="game-lv"><small>レベル</small> ' + g.level + '</div><div class="game-name">' + g.title + '</div></div>'
+    + '<button class="hero-btn" aria-label="' + g.title + 'をジャンプさせる" onclick="jumpHero(this)">' + heroSvg(g.stage, g.mouth) + '</button></div>'
+    + '<div class="game-foot"><div class="game-bar"><div style="width:' + Math.round(g.rest/g.need*100) + '%"></div></div>'
+    + '<div class="game-next">つぎの レベルまで あと ' + (g.need - g.rest) + 'ポイント</div></div></div>';
+}
+// さわるとジャンプする
+function jumpHero(btn){
+  btn.classList.remove('jump');
+  void btn.offsetWidth;
+  btn.classList.add('jump');
+}
+function badgeCard(name, st){
+  if(!hasGame(st)) return '';
+  const g = gameOf(name, st);
+  return '<div class="section-title">あつめた バッジ</div><div class="today-card" id="badgeBox"><div class="badges">'
+    + g.badges.map(b => '<div class="badge'+(b[2]?' got':'')+'"><b>'+(b[2]?b[0]:'？')+'</b>'+b[1]+'</div>').join('') + '</div>'
+    + '<div class="game-how">' + (st.mode === 'turns'
+      ? 'きめられた 回数を まもった日は 2ポイント。多く回しても ポイントは ふえません。'
+      : '★の日は 3ポイント、◎は 2ポイント、○は 1ポイント。') + 'おやすみしても へりません。</div></div>';
+}
+// 歯ブラシプレゼント券。受け取った印は、このスマホと医院側(装着記録と同じ所)の両方に残す
+const TICKET_LEVELS = [10, 15];
+let ticketOpen = 0; // 「受付で使う」を押した券
+function ticketKey(name, lv){ return 'wearTicket:' + lineUserId + ':' + name + ':' + lv; }
+function ticketUsed(name, lv){
+  const m = new RegExp('(?:^|,)' + lv + '=([0-9-]{10})').exec((savedOf(name) || {}).tickets || '');
+  return (ticketsByPatient[name] || {})[lv] || (m ? m[1] : '');
+}
+function ticketGet(name, lv){ const u = ticketUsed(name, lv); if(u) return 'used:' + u; try{ return localStorage.getItem(ticketKey(name, lv)) || ''; } catch(err){ return ''; } }
+function ticketSet(name, lv, v){ try{ localStorage.setItem(ticketKey(name, lv), v); } catch(err){ console.error(err); } }
+function sendTicket(name, lv, date){
+  return post({ line_user_id: lineUserId, patient_name: name, date: 'ticket' + lv, total_minutes: Number(date.replace(/-/g,'')), kind: 'ticket' });
+}
+// 電波が悪くて届かなかった印は、次に画面を開いた時に送り直す
+function resendTickets(name){
+  TICKET_LEVELS.forEach(lv => {
+    const s = ticketGet(name, lv);
+    if(s.startsWith('used:') && !ticketUsed(name, lv)) sendTicket(name, lv, s.slice(5));
+  });
+}
+function ticketCard(name, st){
+  if(!hasGame(st)) return '';
+  const level = gameOf(name, st).level;
+  return '<div id="ticketBox"><div class="section-title" style="margin-bottom:18px">ごほうび</div><div class="today-card"><div class="tickets">' + TICKET_LEVELS.map(lv => {
+    const s = ticketGet(name, lv);
+    if(s.startsWith('used:')) return '<div class="ticket"><b>🪥 歯ブラシ プレゼント券</b>レベル' + lv + 'の ごほうび　' + Number(s.slice(10,12)) + '/' + Number(s.slice(13,15)) + 'に うけとりました</div>';
+    if(!s && level < lv) return '<div class="ticket"><b>レベル' + lv + 'で 歯ブラシを プレゼント</b>いまは レベル' + level + '。あと ' + (lv - level) + 'レベル</div>';
+    return '<div class="ticket got"><b>🪥 歯ブラシ プレゼント券</b>レベル' + lv + ' たっせい おめでとう！ 来院の時に 受付で見せてね。'
+      + (ticketOpen === lv
+        ? '<button class="add-btn" data-act="use" data-lv="' + lv + '">歯ブラシを渡しました（受付の人が押す）</button><button class="sub-btn" data-act="close" data-lv="' + lv + '">もどる</button>'
+        : '<button class="sub-btn" data-act="open" data-lv="' + lv + '">受付で使う</button>') + '</div>';
+  }).join('') + '</div></div></div>';
+}
+function bindTickets(name, st){
+  const box = document.getElementById('ticketBox');
+  if(!box) return;
+  box.querySelectorAll('button').forEach(b => b.addEventListener('click', () => {
+    const lv = Number(b.dataset.lv);
+    if(b.dataset.act === 'use'){ ticketSet(name, lv, 'used:' + todayStr()); sendTicket(name, lv, todayStr()); }
+    ticketOpen = b.dataset.act === 'open' ? lv : 0;
+    box.outerHTML = ticketCard(name, st);
+    bindTickets(name, st);
+  }));
+}
+// 成長の一覧。まだ進化していない姿は「？」のまま見せない
+function growCard(name, st){
+  if(!hasGame(st)) return '';
+  const g = gameOf(name, st);
+  return '<div class="section-title">' + (g.mouth ? 'マウピーの せいちょう' : 'キャラの せいちょう') + '</div><div class="today-card" id="growBox"><div class="stages">'
+    + STAGES.map((s,i) => '<div>' + (i <= g.stage
+        ? heroSvg(i, g.mouth) + '<br>' + (g.mouth ? MOUTH_NAMES[i] : s[1])
+        : '<span class="secret">？</span>？？？') + '<small>レベル' + s[0] + 'から</small></div>').join('')
+    + '</div></div>';
+}
+function celebrate(name, st){
+  if(!hasGame(st)) return;
+  const g = gameOf(name, st), before = bestLevel[name];
+  bestLevel[name] = Math.max(before || 0, g.level);
+  if(name !== DEMO){
+    bindTickets(name, st);
+    // 画面を開いた時に達成していた券は覚えておく(あとで記録が消えても無くならないように)
+    if(before === undefined) TICKET_LEVELS.forEach(lv => { if(g.level >= lv && !ticketGet(name, lv)) ticketSet(name, lv, 'got'); });
+  }
+  if(before === undefined || g.level <= before) return;
+  const gift = name !== DEMO && TICKET_LEVELS.some(lv => before < lv && g.level >= lv && !ticketGet(name, lv));
+  const el = document.createElement('div');
+  el.className = 'lvup';
+  el.setAttribute('role', 'dialog');
+  const bits = Array.from({length:18}, (_,i) => '<i style="left:'+(i*5.4+2)+'%;background:'+['#f2b632','#f0506a','#4fb6e8','#74c96b'][i%4]+';animation-delay:'+(i*7%10)/14+'s"></i>').join('');
+  el.innerHTML = '<div class="lvup-box"><div class="confetti">' + bits + '</div>' + heroSvg(g.stage, g.mouth) + '<h2>レベルアップ！</h2><p>レベル ' + g.level + '　' + g.title + '</p>' + (gift ? '<p class="lvup-gift">🪥 歯ブラシ プレゼント券を もらったよ！<br>来院の時に 受付で見せてね</p>' : '') + '<button class="add-btn">やったね！</button></div>';
+  el.addEventListener('click', () => el.remove());
+  document.body.appendChild(el);
+}
+
+// ===== 矯正の記録がまだない人: 記録を始めるか、おためしかを選ぶ =====
+const DEMO = '（おためし）';
+const started = {}; // patient_name -> 「記録をはじめる」を押した
+function renderChoice(name){
+  titleArea.textContent = '矯正の記録';
+  mainArea.innerHTML = `
+    <div class="entry-card">
+      <h2>矯正の装置を もう お持ちですか？</h2>
+      <button class="add-btn" id="startBtn">はい、記録をはじめる</button>
+      <button class="sub-btn" id="demoBtn">まだ持っていない・おためしで見る</button>
+    </div>`;
+  document.getElementById('startBtn').addEventListener('click', () => { started[name] = true; renderMain(); });
+  document.getElementById('demoBtn').addEventListener('click', () => startDemo(true));
+}
+
+// おためし: 作り物の記録をこの画面の中だけで動かす。どこにも送らない・保存しない
+let demoDays = 0;
+let demoBack = false;
+function startDemo(canBack){
+  demoBack = canBack;
+  demoDays = 0;
+  histBack = 1; // 先月のカレンダーを1日から埋めていく
+  settingsByPatient[DEMO] = { appliance_label:'プレオルソ', min_minutes:480, mid_minutes:540, top_minutes:600 };
+  entriesByPatient[DEMO] = [];
+  rowsByPatient[DEMO] = [];
+  delete bestLevel[DEMO];
+  patientTabs.hidden = true;
+  patientNameArea.textContent = 'おためし画面';
+  renderDemo();
+  window.scrollTo(0, 0);
+}
+function renderDemo(){
+  const st = settingOf(DEMO);
+  const now = new Date();
+  const last = new Date(now.getFullYear(), now.getMonth(), 0).getDate();
+  titleArea.textContent = 'マウピーを そだてよう';
+  mainArea.innerHTML = `
+    <div class="demo-flag"><b>これは おためし です</b><br>矯正をしているお子さまが使う、装置をつけた時間の記録です。押してもどこにも記録されません。</div>
+    ${gameCard(DEMO, st)}
+    <div class="demo-btns">
+      <button class="add-btn" id="demo1" ${demoDays >= last ? 'disabled' : ''}>1日 つけてみる</button>
+      <button class="sub-btn" id="demo7" ${demoDays >= last ? 'disabled' : ''}>1週間 つけてみる</button>
+    </div>
+    <div class="section-title">カレンダーに しるしが ふえるよ</div>
+    <div class="today-card demo" id="histBox"></div>
+    ${badgeCard(DEMO, st)}
+    ${growCard(DEMO, st)}
+    <div class="info-card">
+      <h2>歯ならびが 気になったら</h2>
+      来院の時に、先生やスタッフへお気軽に聞いてください。矯正が必要か、どんな装置が合うかは、お口の中を見てからご説明します。
+      <a href="tel:0897-37-6480">電話で聞く　0897-37-6480</a>
+    </div>
+    ${demoBack
+      ? '<button class="sub-btn" id="demoEnd">おためしを終わる</button>'
+      : '<div class="hint">すでに装置をお持ちの方で、この画面が出る時は、LINEの登録がまだの可能性があります。受付にお声がけください。</div>'}`;
+  renderHistory(DEMO, st);
+  celebrate(DEMO, st);
+  document.getElementById('demo1').addEventListener('click', () => addDemo(1, last));
+  document.getElementById('demo7').addEventListener('click', () => addDemo(7, last));
+  if(demoBack) document.getElementById('demoEnd').addEventListener('click', () => { histBack = 0; renderTabs(); renderMain(); window.scrollTo(0, 0); });
+}
+function addDemo(n, last){
+  const p = x => String(x).padStart(2,'0');
+  const now = new Date(), m = new Date(now.getFullYear(), now.getMonth() - 1, 1);
+  for(let i=0; i<n && demoDays<last; i++){
+    demoDays++;
+    rowsByPatient[DEMO].push({ date: m.getFullYear()+'-'+p(m.getMonth()+1)+'-'+p(demoDays), total_minutes: [510,540,610,525,480,620,555][demoDays%7] });
+  }
+  renderDemo();
+}
+
 function renderMain(){
   const name = patients[currentIndex].patient_name;
+  if(!settingsByPatient[name] && !rowsByPatient[name] && !started[name]) return renderChoice(name);
   const st = settingOf(name);
   if(st.mode === 'turns') return renderTurns(name, st);
   titleArea.textContent = '装着時間記録';
@@ -279,11 +741,11 @@ function renderMain(){
   const minPos = st.min/st.top*100, midPos = st.mid/st.top*100;
   const showMid = st.mid > st.min && st.mid < st.top;
 
-  let barColor = 'var(--active)', badgeClass = 'under', badgeText;
+  let barColor = '#7cc4b5', badgeClass = 'under', badgeText;
   if(todayMin >= st.top){ barColor='var(--accent-strong)'; badgeClass='excellent'; badgeText='素晴らしい！'+fmtHours(st.top)+'を達成しました'; }
   else if(showMid && todayMin >= st.mid){ barColor='var(--accent-strong)'; badgeClass='min'; badgeText='中間目標'+fmtHours(st.mid)+'を達成しています'; }
   else if(todayMin >= st.min){ barColor='var(--accent)'; badgeClass='min'; badgeText='最低目標を達成しています'; }
-  else { badgeText = '最低目標まであと ' + fmtDur(st.min - todayMin); }
+  else { badgeText = '目標まで あと ' + fmtDur(st.min - todayMin); }
 
   const baseRow = baseMin > 0
     ? '<div class="history-row"><span class="time-range">これまでの記録</span><span class="duration">'+fmtDur(baseMin)+'</span></div>'
@@ -297,6 +759,7 @@ function renderMain(){
 
   mainArea.innerHTML = `
     ${applianceNote(st)}
+    ${gameCard(name, st)}
     <div class="entry-card">
       <h2>今日の装着時間を記録</h2>
       <div class="entry-row">
@@ -318,19 +781,22 @@ function renderMain(){
         <div class="min-tick" style="left:${minPos}%"></div>
         ${showMid ? `<div class="min-tick" style="left:${midPos}%"></div>` : ''}
       </div>
-      <div class="scale-row">
-        <span style="left:${minPos}%">最低${fmtHours(st.min)}</span>
-        ${showMid ? `<span style="left:${midPos}%">中間${fmtHours(st.mid)}</span>` : '<span></span>'}
-        ${st.top > st.min ? `<span style="left:100%">${fmtHours(st.top)}で素晴らしい！</span>` : '<span></span>'}
-      </div>
+      <div class="goal-line">最低${fmtHours(st.min)}${showMid ? '　中間'+fmtHours(st.mid) : ''}${st.top > st.min ? '　<b>'+fmtHours(st.top)+'で素晴らしい！</b>' : ''}</div>
       <div class="goal-badge ${badgeClass}">${badgeText}</div>
     </div>
     <div class="section-title">今日の記録</div>
     <div class="history">${rows}</div>
+    <div class="section-title">振り返りカレンダー</div>
+    <div class="today-card" id="histBox"></div>
+    ${ticketCard(name, st)}
+    ${badgeCard(name, st)}
+    ${growCard(name, st)}
     <div class="hint">装着していた時間帯を入力して「記録を追加する」を押してください。1日に何回でも追加でき、合計時間は自動で計算されます。</div>
   `;
 
   renderSave(name);
+  renderHistory(name, st);
+  celebrate(name, st);
   document.getElementById('addBtn').addEventListener('click', onAdd);
   mainArea.querySelectorAll('.del-btn').forEach(btn => {
     btn.addEventListener('click', () => {
@@ -355,6 +821,7 @@ function renderTurns(name, st){
 
   mainArea.innerHTML = `
     ${applianceNote(st)}
+    ${gameCard(name, st)}
     <div class="entry-card">
       <h2>ネジを回したら押してください（1日${st.perDay}回）</h2>
       <div class="turn-row">
@@ -379,10 +846,17 @@ function renderTurns(name, st){
       </div>
       ${st.total > 0 ? `<div class="progress-track"><div class="progress-fill" style="width:${pct}%;background:var(--accent)"></div></div>` : ''}
     </div>` : ''}
+    <div class="section-title">振り返りカレンダー</div>
+    <div class="today-card" id="histBox"></div>
+    ${ticketCard(name, st)}
+    ${badgeCard(name, st)}
+    ${growCard(name, st)}
     <div class="hint">回し忘れや回し過ぎがあった時は、そのまま記録して来院時にお伝えください。間違えて押した時は「−1 取消」を押してください。</div>
   `;
 
   renderSave(name);
+  renderHistory(name, st);
+  celebrate(name, st);
   document.getElementById('plusBtn').addEventListener('click', () => {
     turnsTodayByPatient[name] = today + 1;
     renderMain();
