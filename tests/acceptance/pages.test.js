@@ -235,7 +235,7 @@ test('ネジの回数: 予定の回数に達したら、それ以上は回せな
   assert.equal(sent.at(-1).turns, 1);
 });
 
-test('矯正の記録: 保存に失敗したら画面で知らせる', { todo: '今は失敗しても何も表示されない' }, async () => {
+test('矯正の記録: 保存に失敗したら画面で知らせる', async () => {
   const { page } = await open('appliance.html', { reply: recordApi([], FAIL) });
   await page.click('#addBtn');
   await page.getByText(/失敗|できませんでした/).waitFor({ timeout: 1500 });
