@@ -52,11 +52,13 @@
         liff.login();
         return;
       }
+      btn.disabled = false;
     } catch (e) {
       setStatus('LIFFの初期化に失敗しました。LINEアプリ内でこのページを開いてください。', 'error');
       btn.disabled = true;
     }
   }
+  btn.disabled = true; // LINEの準備ができるまで押せないようにする(早く押すとエラーになるため)
   init();
 
   document.getElementById('form').addEventListener('submit', async (e) => {
