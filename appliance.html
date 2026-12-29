@@ -226,6 +226,7 @@ const patientNameArea = document.getElementById('patientNameArea');
 const patientTabs = document.getElementById('patientTabs');
 
 let lineUserId = null;
+let openedOn = '';           // 記録を読み込んだ日。日付が変わったら読み直す
 let patients = [];           // [{patient_name}]
 let currentIndex = 0;
 let entriesByPatient = {};   // patient_name -> [{start,end}] (added this session)
@@ -305,6 +306,7 @@ async function init(){
       headers: {'Content-Type':'application/json'},
       body: JSON.stringify({ line_user_id: lineUserId })
     });
+    if(!res.ok) throw new Error('一覧の取得に失敗 ' + res.status);
     const data = await res.json();
     patients = (data.patients || []).filter(p => p.patient_name);
 
@@ -315,7 +317,7 @@ async function init(){
 
     (data.settings || []).forEach(s => { if(s && s.patient_name) settingsByPatient[s.patient_name] = s; });
 
-    const today = todayStr();
+    const today = openedOn = todayStr();
     (data.today_totals || []).forEach(row => {
       if(!row || !row.patient_name || takeTicket(row)) return;
       (rowsByPatient[row.patient_name] = rowsByPatient[row.patient_name] || []).push(row);
@@ -800,6 +802,7 @@ function renderMain(){
   document.getElementById('addBtn').addEventListener('click', onAdd);
   mainArea.querySelectorAll('.del-btn').forEach(btn => {
     btn.addEventListener('click', () => {
+      if(stopIfDayChanged()) return;
       entries.splice(Number(btn.dataset.index), 1);
       renderMain();
       submitTotal(name);
@@ -858,18 +861,39 @@ function renderTurns(name, st){
   renderHistory(name, st);
   celebrate(name, st);
   document.getElementById('plusBtn').addEventListener('click', () => {
+    if(stopIfDayChanged()) return;
     turnsTodayByPatient[name] = today + 1;
     renderMain();
     submitTurns(name);
   });
   document.getElementById('minusBtn').addEventListener('click', () => {
+    if(stopIfDayChanged()) return;
     turnsTodayByPatient[name] = Math.max(0, today - 1);
     renderMain();
     submitTurns(name);
   });
 }
 
+// 開いたまま日付が変わると、昨日の合計が今日の分として送られてしまう。その時は読み直す
+// 送れていない記録がある間は、消えないように読み直さない
+function dayChanged(){
+  if(!openedOn || openedOn === todayStr()) return false;
+  return !Object.values(savesByPatient).some(s => s.state === 'saving' || s.state === 'failed');
+}
+document.addEventListener('visibilitychange', () => { if(!document.hidden && dayChanged()) location.reload(); });
+function stopIfDayChanged(){
+  if(!openedOn || openedOn === todayStr()) return false;
+  if(dayChanged()){
+    alert('日付が変わったため、画面を読み直します。もう一度入力をお願いします。');
+    location.reload();
+  } else {
+    alert('日付が変わりました。先に「もう一度送る」を押して、昨日の記録を保存してください。');
+  }
+  return true;
+}
+
 async function onAdd(){
+  if(stopIfDayChanged()) return;
   const start = document.getElementById('startTime').value;
   const end = document.getElementById('endTime').value;
   if(!start || !end) return;

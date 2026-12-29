@@ -176,7 +176,7 @@
         $('wsend').disabled = false;
       } catch (e) { $('msg').textContent = $('wmsg').textContent = 'LINEアプリの中で開いてください。'; }
     };
-    s.onerror = () => { $('msg').textContent = '読み込めませんでした。電波のよい所でもう一度開いてください。'; };
+    s.onerror = () => { $('msg').textContent = $('wmsg').textContent = '読み込めませんでした。電波のよい所でもう一度開いてください。'; };
     document.head.appendChild(s);
   }
 
@@ -249,8 +249,13 @@
   }
   const untilDate = (v) => {
     if (!v) return '';
-    const d = new Date();
-    if (v === '2w') d.setDate(d.getDate() + 14); else d.setMonth(d.getMonth() + (v === '1m' ? 1 : 2));
+    let d = new Date();
+    if (v === '2w') d.setDate(d.getDate() + 14);
+    else {
+      const m = d.getMonth() + (v === '1m' ? 1 : 2);
+      const last = new Date(d.getFullYear(), m + 1, 0).getDate(); // 12/31の2か月後は、3月にせず2月の末日にする
+      d = new Date(d.getFullYear(), m, Math.min(d.getDate(), last));
+    }
     return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
   };
   // LINEで開くと、最初は ?liff.state=%3Fwait%3D1 の形で来ることがある
